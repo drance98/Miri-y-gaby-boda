@@ -4,7 +4,7 @@
   <!-- Configuración de vista adaptativa y codificación UTF-8 -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Miri &amp; Gaby — Sábado 13 de Marzo de 2027 · GMT-3</title>
+  <title>Miri & Gaby — Sábado 13 de Marzo de 2027 · GMT-3</title>
 
   <!-- Tailwind CSS vía CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -101,10 +101,10 @@
         <span
           class="inline-flex items-center justify-center w-9 h-9 rounded-full border border-azulOscuro/35 bg-superficie text-xs font-bold text-azulProfundo tracking-wider shadow-2xs"
         >
-          M &amp; G
+          M & G
         </span>
         <span class="couple-title-legible text-2xl sm:text-3xl text-azulProfundo">
-          Miri <span class="text-azulOscuro font-normal not-italic">&amp;</span> Gaby
+          Miri <span class="text-azulOscuro font-normal not-italic">&</span> Gaby
         </span>
       </a>
 
@@ -141,7 +141,7 @@
           Modo Anfitriones
         </h3>
         <p class="text-xs text-tintaSecundaria mt-1">
-          Panel privado de Miri &amp; Gaby.
+          Panel privado de Miri & Gaby.
         </p>
       </div>
 
@@ -190,7 +190,7 @@
             </span>
           </div>
           <h2 class="font-editorial text-2xl sm:text-4xl font-semibold text-tinta mt-0.5">
-            Conteo, Quiénes Confirmaron y Enlaces · Miri &amp; Gaby
+            Conteo, Quiénes Confirmaron y Enlaces · Miri & Gaby
           </h2>
         </div>
 
@@ -295,7 +295,7 @@
           <div>
             <span class="text-[11px] uppercase tracking-[0.2em] text-azulOscuro font-semibold">Enlaces Personalizados</span>
             <h3 class="font-editorial text-2xl sm:text-3xl font-semibold text-tinta">
-              Generador de Enlace (?para=...&amp;pases=...&amp;sig=...)
+              Generador de Enlace (?para=...&pases=...&sig=...)
             </h3>
             <p class="text-xs text-tintaSecundaria">
               Primero agregá al invitado en la lista de abajo y luego generá su enlace firmado para que no puedan alterar nombre ni cupo.
@@ -342,7 +342,7 @@
 
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-superficie rounded-2xl p-3.5 border border-azulOscuro/15">
           <code id="generatedLinkOutput" class="text-xs text-azulProfundo break-all select-all">
-            ./?para=Luc%C3%ADa+Fern%C3%A1ndez&amp;pases=2&amp;sig=...
+            ./?para=Luc%C3%ADa+Fern%C3%A1ndez&pases=2&sig=...
           </code>
           <div class="flex flex-wrap gap-2 shrink-0">
             <button
@@ -720,10 +720,10 @@
       <!-- Monograma circular M & G + encabezado Miri & Gaby en Cormorant Garamond legible -->
       <div class="mt-2">
         <div class="inline-flex items-center justify-center w-14 h-14 rounded-full border border-azulOscuro/35 bg-superficie shadow-2xs mb-3">
-          <span class="font-editorial text-lg tracking-widest font-semibold text-azulProfundo">M &amp; G</span>
+          <span class="font-editorial text-lg tracking-widest font-semibold text-azulProfundo">M & G</span>
         </div>
         <div class="couple-title-legible text-6xl sm:text-7xl md:text-8xl text-azulProfundo px-2 py-1 select-none">
-          Miri <span class="text-azulOscuro font-normal mx-1">&amp;</span> Gaby
+          Miri <span class="text-azulOscuro font-normal mx-1">&</span> Gaby
         </div>
       </div>
 
@@ -784,7 +784,7 @@
             >
           </div>
           <figcaption class="mt-3.5 couple-title-legible text-2xl sm:text-3xl text-azulProfundo">
-            Miri &amp; Gaby · 13.03.2027
+            Miri & Gaby · 13.03.2027
           </figcaption>
         </figure>
       </div>
@@ -1093,7 +1093,7 @@
                 >
                 <div>
                   <span class="block text-sm font-semibold text-tinta">Sí, asistiré</span>
-                  <span class="block text-[11px] text-tintaSecundaria">Acompaño a Miri &amp; Gaby</span>
+                  <span class="block text-[11px] text-tintaSecundaria">Acompaño a Miri & Gaby</span>
                 </div>
               </label>
 
@@ -1217,10 +1217,10 @@
 
   <footer class="border-t border-azulOscuro/15 bg-superficie/85 py-10 px-4 text-center">
     <div class="inline-flex items-center justify-center w-11 h-11 rounded-full border border-azulOscuro/35 bg-papel text-xs font-bold text-azulProfundo tracking-wider mb-2">
-      M &amp; G
+      M & G
     </div>
     <div class="couple-title-legible text-4xl sm:text-5xl text-azulProfundo">
-      Miri <span class="text-azulOscuro font-normal">&amp;</span> Gaby
+      Miri <span class="text-azulOscuro font-normal">&</span> Gaby
     </div>
     <p class="text-xs uppercase tracking-[0.22em] text-tintaSecundaria mt-2">
       Sábado 13 de Marzo de 2027 · GMT-3
@@ -1504,11 +1504,11 @@
 
     function escapeHtml(value) {
       return String(value || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"')
+        .replace(/'/g, ''');
     }
 
     function copyTextFallback(text, statusElementId, successLabel) {
