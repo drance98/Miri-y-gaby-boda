@@ -289,13 +289,13 @@
         <div id="whoConfirmedCardsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </div>
 
-      <!-- 3. Generador de enlaces (?para=...&pases=...) con ejemplo de prueba listo -->
+      <!-- 3. Generador de enlaces (?para=...&pases=...&sig=...) con ejemplo de prueba listo -->
       <div class="rounded-3xl bg-papel/85 border border-azulOscuro/20 p-5 sm:p-6 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <span class="text-[11px] uppercase tracking-[0.2em] text-azulOscuro font-semibold">Enlaces Personalizados</span>
             <h3 class="font-editorial text-2xl sm:text-3xl font-semibold text-tinta">
-              Generador de Enlace (?para=...&amp;pases=...)
+              Generador de Enlace (?para=...&amp;pases=...&amp;sig=...)
             </h3>
           </div>
           <button
@@ -339,7 +339,7 @@
 
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-superficie rounded-2xl p-3.5 border border-azulOscuro/15">
           <code id="generatedLinkOutput" class="text-xs text-azulProfundo break-all select-all">
-            invitacion-boda.html?para=Luc%C3%ADa+Fern%C3%A1ndez&amp;pases=2
+            invitacion-boda.html?para=Luc%C3%ADa+Fern%C3%A1ndez&amp;pases=2&amp;sig=demo
           </code>
           <div class="flex flex-wrap gap-2 shrink-0">
             <button
@@ -368,7 +368,7 @@
             Gestión de Invitados y Cupos
           </h3>
           <p class="text-xs text-tintaSecundaria">
-            Entradas deduplicadas automáticamente por nombre normalizado.
+            Entradas deduplicadas automáticamente por nombre normalizado. Los invitados registrados aquí también validan enlaces ?para=...&amp;pases=...
           </p>
         </div>
 
@@ -588,7 +588,7 @@
               Firebase (Auth + Firestore) · Respaldo localStorage
             </h4>
             <p class="text-xs text-tintaSecundaria">
-              Pega el JSON de Firebase para sincronizar en tiempo real; si queda vacío o se desactiva, se usa <code class="text-azulProfundo">localStorage</code> automáticamente.
+              Pega el JSON de Firebase para sincronizar en tiempo real; si queda vacío, se usa <code class="text-azulProfundo">localStorage</code> automáticamente.
             </p>
             <textarea
               id="cfgFirebaseJsonInput"
@@ -694,7 +694,7 @@
         ¡Nos Casamos!
       </p>
 
-      <!-- Saludo dinámico por URL (?para= y ?pases=) -->
+      <!-- Saludo dinámico por URL (?para=, ?pases=, ?sig=) o lista registrada -->
       <div class="mb-6">
         <div class="inline-block bg-superficie/95 border border-azulOscuro/20 rounded-3xl px-6 sm:px-10 py-4 shadow-2xs max-w-xl mx-auto">
           <span class="block text-[11px] uppercase tracking-[0.22em] text-azulOscuro font-medium">
@@ -1055,119 +1055,123 @@
             <input
               id="rsvpNameField"
               type="text"
-              required
-              placeholder="Tu nombre y apellido"
+              placeholder="Asignado desde tu enlace de invitación"
               oninput="handleRsvpNameInput()"
               class="w-full rounded-2xl border border-azulOscuro/25 bg-papel px-4 py-3 text-sm text-tinta focus:outline-none focus:bg-superficie focus:border-azulOscuro transition-colors"
             >
           </div>
 
           <div id="rsvpQuotaNotice" class="hidden rounded-2xl bg-azulSuave border border-azulOscuro/25 px-4 py-3 text-xs sm:text-sm text-azulProfundo font-medium"></div>
+          <div id="rsvpInviteGateNotice" class="hidden rounded-2xl bg-amber-50 border border-amber-300 px-4 py-3 text-xs sm:text-sm text-amber-900 font-medium"></div>
 
-          <div>
-            <span class="block text-xs font-semibold uppercase tracking-wider text-tinta mb-2">
-              Asistencia *
-            </span>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <label class="cursor-pointer flex items-center gap-2.5 p-3.5 rounded-2xl border border-azulOscuro/20 bg-papel hover:bg-azulSuave/60 transition-colors">
-                <input
-                  type="radio"
-                  name="rsvpAttendance"
-                  value="yes"
-                  checked
-                  onchange="toggleAttendanceFields()"
-                  class="w-4 h-4 accent-azulOscuro"
-                >
-                <div>
-                  <span class="block text-sm font-semibold text-tinta">Sí, asistiré</span>
-                  <span class="block text-[11px] text-tintaSecundaria">Acompaño a Miri &amp; Gaby</span>
-                </div>
-              </label>
-
-              <label class="cursor-pointer flex items-center gap-2.5 p-3.5 rounded-2xl border border-azulOscuro/20 bg-papel hover:bg-papelSuave transition-colors">
-                <input
-                  type="radio"
-                  name="rsvpAttendance"
-                  value="no"
-                  onchange="toggleAttendanceFields()"
-                  class="w-4 h-4 accent-azulOscuro"
-                >
-                <div>
-                  <span class="block text-sm font-semibold text-tinta">No podré asistir</span>
-                  <span class="block text-[11px] text-tintaSecundaria">No podré acompañar</span>
-                </div>
-              </label>
-
-              <label class="cursor-pointer flex items-center gap-2.5 p-3.5 rounded-2xl border border-azulOscuro/20 bg-papel hover:bg-papelSuave transition-colors">
-                <input
-                  type="radio"
-                  name="rsvpAttendance"
-                  value="pending"
-                  onchange="toggleAttendanceFields()"
-                  class="w-4 h-4 accent-azulOscuro"
-                >
-                <div>
-                  <span class="block text-sm font-semibold text-tinta">Por confirmar</span>
-                  <span class="block text-[11px] text-tintaSecundaria">Confirmaré más adelante</span>
-                </div>
-              </label>
-            </div>
-          </div>
-
-          <div id="rsvpAttendanceBlock" class="space-y-4">
+          <div id="rsvpInteractiveControls" class="space-y-6">
             <div>
-              <label for="rsvpGuestCountSelect" class="block text-xs font-semibold uppercase tracking-wider text-tinta mb-2">
-                Cantidad de personas
-              </label>
-              <select
-                id="rsvpGuestCountSelect"
-                onchange="toggleCompanionsField()"
-                class="w-full rounded-2xl border border-azulOscuro/25 bg-papel px-4 py-3 text-sm text-tinta focus:outline-none focus:bg-superficie focus:border-azulOscuro transition-colors"
-              ></select>
+              <span class="block text-xs font-semibold uppercase tracking-wider text-tinta mb-2">
+                Asistencia *
+              </span>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <label class="cursor-pointer flex items-center gap-2.5 p-3.5 rounded-2xl border border-azulOscuro/20 bg-papel hover:bg-azulSuave/60 transition-colors">
+                  <input
+                    type="radio"
+                    name="rsvpAttendance"
+                    value="yes"
+                    checked
+                    onchange="toggleAttendanceFields()"
+                    class="w-4 h-4 accent-azulOscuro"
+                  >
+                  <div>
+                    <span class="block text-sm font-semibold text-tinta">Sí, asistiré</span>
+                    <span class="block text-[11px] text-tintaSecundaria">Acompaño a Miri &amp; Gaby</span>
+                  </div>
+                </label>
+
+                <label class="cursor-pointer flex items-center gap-2.5 p-3.5 rounded-2xl border border-azulOscuro/20 bg-papel hover:bg-papelSuave transition-colors">
+                  <input
+                    type="radio"
+                    name="rsvpAttendance"
+                    value="no"
+                    onchange="toggleAttendanceFields()"
+                    class="w-4 h-4 accent-azulOscuro"
+                  >
+                  <div>
+                    <span class="block text-sm font-semibold text-tinta">No podré asistir</span>
+                    <span class="block text-[11px] text-tintaSecundaria">No podré acompañar</span>
+                  </div>
+                </label>
+
+                <label class="cursor-pointer flex items-center gap-2.5 p-3.5 rounded-2xl border border-azulOscuro/20 bg-papel hover:bg-papelSuave transition-colors">
+                  <input
+                    type="radio"
+                    name="rsvpAttendance"
+                    value="pending"
+                    onchange="toggleAttendanceFields()"
+                    class="w-4 h-4 accent-azulOscuro"
+                  >
+                  <div>
+                    <span class="block text-sm font-semibold text-tinta">Por confirmar</span>
+                    <span class="block text-[11px] text-tintaSecundaria">Confirmaré más adelante</span>
+                  </div>
+                </label>
+              </div>
             </div>
 
-            <div id="rsvpCompanionsBlock">
-              <label for="rsvpCompanionsField" class="block text-xs font-semibold uppercase tracking-wider text-tinta mb-2">
-                Acompañantes
+            <div id="rsvpAttendanceBlock" class="space-y-4">
+              <div>
+                <label for="rsvpGuestCountSelect" class="block text-xs font-semibold uppercase tracking-wider text-tinta mb-2">
+                  Cantidad de personas
+                </label>
+                <select
+                  id="rsvpGuestCountSelect"
+                  onchange="toggleCompanionsField()"
+                  class="w-full rounded-2xl border border-azulOscuro/25 bg-papel px-4 py-3 text-sm text-tinta focus:outline-none focus:bg-superficie focus:border-azulOscuro transition-colors"
+                ></select>
+              </div>
+
+              <div id="rsvpCompanionsBlock">
+                <label for="rsvpCompanionsField" class="block text-xs font-semibold uppercase tracking-wider text-tinta mb-2">
+                  Acompañantes
+                </label>
+                <input
+                  id="rsvpCompanionsField"
+                  type="text"
+                  placeholder="Nombres de acompañantes"
+                  class="w-full rounded-2xl border border-azulOscuro/25 bg-papel px-4 py-3 text-sm text-tinta focus:outline-none focus:bg-superficie focus:border-azulOscuro transition-colors"
+                >
+              </div>
+            </div>
+
+            <div>
+              <label for="rsvpMessageField" class="block text-xs font-semibold uppercase tracking-wider text-tinta mb-2">
+                Mensaje
               </label>
-              <input
-                id="rsvpCompanionsField"
-                type="text"
-                placeholder="Nombres de acompañantes"
+              <textarea
+                id="rsvpMessageField"
+                rows="3"
+                placeholder="Escribe un mensaje para Miri & Gaby..."
                 class="w-full rounded-2xl border border-azulOscuro/25 bg-papel px-4 py-3 text-sm text-tinta focus:outline-none focus:bg-superficie focus:border-azulOscuro transition-colors"
+              ></textarea>
+            </div>
+
+            <div id="rsvpErrorNotice" class="hidden rounded-2xl bg-amber-50 border border-amber-300 px-4 py-3 text-xs text-amber-900"></div>
+            <div id="rsvpSavedNotice" class="hidden rounded-2xl bg-azulSuave border border-azulOscuro/25 px-4 py-3 text-xs sm:text-sm text-azulProfundo font-medium"></div>
+
+            <div class="pt-2 flex flex-col sm:flex-row gap-3">
+              <button
+                id="rsvpSubmitBtn"
+                type="submit"
+                class="flex-1 py-3.5 px-6 rounded-2xl bg-azulOscuro hover:bg-azulProfundo text-white text-xs sm:text-sm font-semibold tracking-wide shadow-sm transition-all cursor-pointer"
               >
+                Confirmar
+              </button>
+              <button
+                id="rsvpWhatsAppBtn"
+                type="button"
+                onclick="confirmAndOpenWhatsApp()"
+                class="flex-1 py-3.5 px-6 rounded-2xl border border-azulOscuro bg-papel hover:bg-azulSuave text-azulProfundo text-xs sm:text-sm font-semibold tracking-wide transition-all cursor-pointer"
+              >
+                Enviar por WhatsApp ↗
+              </button>
             </div>
-          </div>
-
-          <div>
-            <label for="rsvpMessageField" class="block text-xs font-semibold uppercase tracking-wider text-tinta mb-2">
-              Mensaje
-            </label>
-            <textarea
-              id="rsvpMessageField"
-              rows="3"
-              placeholder="Escribe un mensaje para Miri & Gaby..."
-              class="w-full rounded-2xl border border-azulOscuro/25 bg-papel px-4 py-3 text-sm text-tinta focus:outline-none focus:bg-superficie focus:border-azulOscuro transition-colors"
-            ></textarea>
-          </div>
-
-          <div id="rsvpErrorNotice" class="hidden rounded-2xl bg-amber-50 border border-amber-300 px-4 py-3 text-xs text-amber-900"></div>
-          <div id="rsvpSavedNotice" class="hidden rounded-2xl bg-azulSuave border border-azulOscuro/25 px-4 py-3 text-xs sm:text-sm text-azulProfundo font-medium"></div>
-
-          <div class="pt-2 flex flex-col sm:flex-row gap-3">
-            <button
-              type="submit"
-              class="flex-1 py-3.5 px-6 rounded-2xl bg-azulOscuro hover:bg-azulProfundo text-white text-xs sm:text-sm font-semibold tracking-wide shadow-sm transition-all cursor-pointer"
-            >
-              Confirmar
-            </button>
-            <button
-              type="button"
-              onclick="confirmAndOpenWhatsApp()"
-              class="flex-1 py-3.5 px-6 rounded-2xl border border-azulOscuro bg-papel hover:bg-azulSuave text-azulProfundo text-xs sm:text-sm font-semibold tracking-wide transition-all cursor-pointer"
-            >
-              Enviar por WhatsApp ↗
-            </button>
           </div>
         </form>
 
@@ -1264,17 +1268,6 @@
 
   <!-- Sincronización opcional con Firebase (Auth + Firestore) y respaldo automático en localStorage -->
   <script type="module">
-    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import {
-      getFirestore,
-      doc,
-      setDoc,
-      deleteDoc,
-      onSnapshot,
-      collection
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
     const FB_STORAGE_KEY = 'boda_miri_gaby_2027_firebase_cfg_v1';
     const FB_OPTED_OUT_KEY = 'boda_miri_gaby_2027_firebase_opt_out_v1';
     let unsubEventDoc = null;
@@ -1297,40 +1290,50 @@
     }
 
     async function initFirebaseSync() {
-      const optedOut = safeReadStorage(FB_OPTED_OUT_KEY) === '1';
-      let rawJson = safeReadStorage(FB_STORAGE_KEY);
-
-      if (!optedOut && (!rawJson || !rawJson.trim()) && window.__DEFAULT_FIREBASE_CONFIG__) {
-        rawJson = JSON.stringify(window.__DEFAULT_FIREBASE_CONFIG__, null, 2);
-        safeWriteStorage(FB_STORAGE_KEY, rawJson);
-        const fbInput = document.getElementById('cfgFirebaseJsonInput');
-        if (fbInput && !fbInput.value.trim()) {
-          fbInput.value = rawJson;
-        }
-      }
-
-      if (!rawJson || !rawJson.trim()) {
-        window.__setStorageModeBadge?.('Almacenamiento: localStorage');
-        window.__setFirebaseSyncStatus?.('Usando localStorage.');
-        window.__cloudPersistEvent = null;
-        window.__cloudPersistGuest = null;
-        window.__cloudRemoveGuest = null;
-        return;
-      }
-
-      let cfg;
       try {
-        cfg = JSON.parse(rawJson);
-        if (!cfg || !cfg.apiKey || !cfg.projectId) {
-          throw new Error('Faltan apiKey o projectId.');
-        }
-      } catch (err) {
-        window.__setStorageModeBadge?.('Almacenamiento: localStorage');
-        window.__setFirebaseSyncStatus?.(`JSON inválido (${err.message}). Respaldo en localStorage.`);
-        return;
-      }
+        const optedOut = safeReadStorage(FB_OPTED_OUT_KEY) === '1';
+        let rawJson = safeReadStorage(FB_STORAGE_KEY);
 
-      try {
+        if (!optedOut && (!rawJson || !rawJson.trim()) && window.__DEFAULT_FIREBASE_CONFIG__) {
+          rawJson = JSON.stringify(window.__DEFAULT_FIREBASE_CONFIG__, null, 2);
+          safeWriteStorage(FB_STORAGE_KEY, rawJson);
+          const fbInput = document.getElementById('cfgFirebaseJsonInput');
+          if (fbInput && !fbInput.value.trim()) {
+            fbInput.value = rawJson;
+          }
+        }
+
+        if (!rawJson || !rawJson.trim()) {
+          window.__setStorageModeBadge?.('Almacenamiento: localStorage');
+          window.__setFirebaseSyncStatus?.('Usando localStorage.');
+          window.__cloudPersistEvent = null;
+          window.__cloudPersistGuest = null;
+          window.__cloudRemoveGuest = null;
+          return;
+        }
+
+        let cfg;
+        try {
+          cfg = JSON.parse(rawJson);
+          if (!cfg || !cfg.apiKey || !cfg.projectId) {
+            throw new Error('Faltan apiKey o projectId.');
+          }
+        } catch (err) {
+          window.__setStorageModeBadge?.('Almacenamiento: localStorage');
+          window.__setFirebaseSyncStatus?.(`JSON inválido (${err.message}). Respaldo en localStorage.`);
+          return;
+        }
+
+        const [appMod, authMod, fsMod] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+        ]);
+
+        const { initializeApp, getApps } = appMod;
+        const { getAuth, signInAnonymously, onAuthStateChanged } = authMod;
+        const { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } = fsMod;
+
         const scopeId = (cfg.projectId || 'boda-miri-gaby-2027').replace(/[^a-zA-Z0-9_-]/g, '_');
         const existingApp = getApps().find((appItem) => appItem.name === 'MiriGabyWeddingCloud');
         const app = existingApp || initializeApp(cfg, 'MiriGabyWeddingCloud');
@@ -1364,8 +1367,7 @@
               }
             },
             (err) => {
-              console.warn('Aviso escuchando evento en Firestore:', err?.message || err);
-              window.__setFirebaseSyncStatus?.(`Respaldo local activo (${err?.message || 'sin permiso en nube'}).`);
+              window.__setFirebaseSyncStatus?.(`Respaldo local activo (${err?.message || 'sin acceso a nube'}).`);
             }
           );
 
@@ -1380,8 +1382,7 @@
               window.__onCloudGuestsUpdate?.(cloudGuests);
             },
             (err) => {
-              console.warn('Aviso escuchando invitados en Firestore:', err?.message || err);
-              window.__setFirebaseSyncStatus?.(`Respaldo local activo (${err?.message || 'sin permiso en nube'}).`);
+              window.__setFirebaseSyncStatus?.(`Respaldo local activo (${err?.message || 'sin acceso a nube'}).`);
             }
           );
 
@@ -1399,7 +1400,6 @@
           };
         });
       } catch (err) {
-        console.warn('Respaldo localStorage activo:', err?.message || err);
         window.__setStorageModeBadge?.('Almacenamiento: localStorage');
         window.__setFirebaseSyncStatus?.(`Respaldo en localStorage (${err?.message || 'modo local'}).`);
       }
@@ -1412,6 +1412,7 @@
   <script>
     /**
      * Lógica principal de la invitación de Miri & Gaby · Sábado 13 de Marzo de 2027 · GMT-3.
+     * Todas las funciones referenciadas desde atributos HTML se declaran y exponen en window.
      */
     const EVENT_STORAGE_KEY = 'boda_miri_gaby_2027_event_data_v7';
     const GUESTS_STORAGE_KEY = 'boda_miri_gaby_2027_guests_data_v7';
@@ -1420,6 +1421,7 @@
     const FB_OPTED_OUT_KEY = 'boda_miri_gaby_2027_firebase_opt_out_v1';
     const DEFAULT_PASS_QUOTA = 2;
     const SAMPLE_TEST_GUEST = { name: 'Lucía Fernández', passes: 2 };
+    const INVITE_SIGNING_SECRET = 'miri_gaby_2027_1303_bernal_gmt3_sig_v1';
 
     const MIRI_Y_GABY_FIREBASE_CONFIG = {
       apiKey: "AIzaSyByHb3F0hW2ZGVPLvVTuvdjfK1sflgXuKQ",
@@ -1485,10 +1487,26 @@
     let currentGuestFilter = 'all';
     let urlGuestName = '';
     let urlAssignedPasses = null;
+    let urlSignature = '';
+    let inviteValidationState = {
+      mode: 'missing', // 'valid_url' | 'valid_roster' | 'valid_host_preview' | 'missing' | 'tampered'
+      validName: '',
+      validPasses: DEFAULT_PASS_QUOTA,
+      reason: ''
+    };
     let hostPreviewGuestName = '';
     let hostPreviewPasses = null;
     let hostAuthenticated = false;
     let lastRsvpSummaryText = '';
+
+    function normalizeGuestKey(name) {
+      return String(name || '')
+        .trim()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/\s+/g, ' ');
+    }
 
     function computePinDigest(pinValue) {
       const normalized = String(pinValue || '').trim();
@@ -1504,19 +1522,28 @@
       return `${(h1 >>> 0).toString(36)}:${(h2 >>> 0).toString(36)}`;
     }
 
+    function computeInviteSignature(guestName, passesCount) {
+      const normName = normalizeGuestKey(guestName);
+      const safePasses = Math.max(1, Math.min(20, parseInt(passesCount, 10) || DEFAULT_PASS_QUOTA));
+      const payload = `${INVITE_SIGNING_SECRET}|${normName}|${safePasses}|2027-03-13`;
+      let h1 = 0x811c9dc5;
+      let h2 = 0x01000193;
+      let h3 = 0x9e3779b9;
+      for (let i = 0; i < payload.length; i++) {
+        const ch = payload.charCodeAt(i);
+        h1 ^= ch;
+        h1 = Math.imul(h1, 0x01000193);
+        h2 ^= (ch * 131 + i);
+        h2 = Math.imul(h2, 0x85ebca6b);
+        h3 = Math.imul(h3 ^ ch, 0xc2b2ae35) >>> 0;
+      }
+      return `${(h1 >>> 0).toString(36)}${(h2 >>> 0).toString(36)}${h3.toString(36)}`;
+    }
+
     function ensurePinDigestInitialized() {
       if (!safeStorageGet(PIN_STORAGE_KEY)) {
         safeStorageSet(PIN_STORAGE_KEY, computePinDigest('1303'));
       }
-    }
-
-    function normalizeGuestKey(name) {
-      return String(name || '')
-        .trim()
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .replace(/\s+/g, ' ');
     }
 
     function escapeHtml(value) {
@@ -1544,8 +1571,7 @@
         if (statusEl) {
           statusEl.textContent = copied ? (successLabel || 'Copiado al portapapeles.') : 'No se pudo copiar automáticamente.';
         }
-      } catch (err) {
-        console.warn('Aviso al copiar:', err?.message || err);
+      } catch (_) {
         if (statusEl) {
           statusEl.textContent = 'No se pudo copiar automáticamente.';
         }
@@ -1559,8 +1585,7 @@
         if (rawEvt) {
           eventConfig = { ...DEFAULT_EVENT, ...JSON.parse(rawEvt) };
         }
-      } catch (err) {
-        console.warn('Aviso cargando configuración:', err?.message || err);
+      } catch (_) {
         eventConfig = { ...DEFAULT_EVENT };
       }
 
@@ -1572,8 +1597,7 @@
             guests = parsed;
           }
         }
-      } catch (err) {
-        console.warn('Aviso cargando invitados:', err?.message || err);
+      } catch (_) {
         guests = [];
       }
 
@@ -1593,9 +1617,7 @@
     function saveEventLocal() {
       safeStorageSet(EVENT_STORAGE_KEY, JSON.stringify(eventConfig));
       if (typeof window.__cloudPersistEvent === 'function') {
-        window.__cloudPersistEvent({ ...eventConfig, updatedAt: Date.now() }).catch((err) => {
-          console.warn('Aviso sincronizando evento en nube:', err?.message || err);
-        });
+        window.__cloudPersistEvent({ ...eventConfig, updatedAt: Date.now() }).catch(() => {});
       }
     }
 
@@ -1606,9 +1628,7 @@
     function persistSingleGuest(guestRecord) {
       saveGuestsLocal();
       if (typeof window.__cloudPersistGuest === 'function') {
-        window.__cloudPersistGuest(guestRecord).catch((err) => {
-          console.warn('Aviso guardando invitado en nube:', err?.message || err);
-        });
+        window.__cloudPersistGuest(guestRecord).catch(() => {});
       }
     }
 
@@ -1616,12 +1636,11 @@
       guests = guests.filter((g) => g.id !== guestId);
       saveGuestsLocal();
       if (typeof window.__cloudRemoveGuest === 'function') {
-        window.__cloudRemoveGuest(guestId).catch((err) => {
-          console.warn('Aviso eliminando invitado en nube:', err?.message || err);
-        });
+        window.__cloudRemoveGuest(guestId).catch(() => {});
       }
       refreshHostCounters();
       renderGuestTable();
+      reconcileDynamicGreetingAndQuota();
     }
 
     window.__onCloudEventUpdate = function(cloudData) {
@@ -1669,9 +1688,6 @@
       if (el) el.textContent = msg;
     };
 
-    /**
-     * Control de acceso al Modo Anfitriones mediante PIN.
-     */
     function openHostPinGate() {
       const panel = document.getElementById('hostPanel');
       if (hostAuthenticated && panel) {
@@ -1690,7 +1706,9 @@
       if (input) input.value = '';
       if (modal) {
         modal.classList.remove('hidden');
-        setTimeout(() => input && input.focus(), 60);
+        setTimeout(() => {
+          try { input && input.focus(); } catch (_) {}
+        }, 60);
       }
     }
 
@@ -1702,7 +1720,7 @@
     }
 
     function submitHostPinGate(event) {
-      event.preventDefault();
+      if (event) event.preventDefault();
       ensurePinDigestInitialized();
       const input = document.getElementById('hostPinGateInput');
       const errEl = document.getElementById('hostPinGateError');
@@ -1740,6 +1758,7 @@
     }
 
     function updateHostPinValue() {
+      if (!hostAuthenticated) return;
       const pinInput = document.getElementById('cfgNewPinInput');
       const statusEl = document.getElementById('cfgPinStatus');
       const nextPin = pinInput ? pinInput.value.trim() : '';
@@ -1753,6 +1772,7 @@
     }
 
     function saveFirebaseJsonConfig() {
+      if (!hostAuthenticated) return;
       const textarea = document.getElementById('cfgFirebaseJsonInput');
       const statusEl = document.getElementById('cfgFirebaseStatus');
       const raw = textarea ? textarea.value.trim() : '';
@@ -1777,6 +1797,7 @@
     }
 
     function clearFirebaseJsonConfig() {
+      if (!hostAuthenticated) return;
       safeStorageSet(FB_OPTED_OUT_KEY, '1');
       safeStorageRemove(FB_STORAGE_KEY);
       const textarea = document.getElementById('cfgFirebaseJsonInput');
@@ -1788,9 +1809,6 @@
       window.__setFirebaseSyncStatus?.('Usando localStorage.');
     }
 
-    /**
-     * Saludo ("¡Hola, [Nombre]!") y cupo por URL (?para= y ?pases=).
-     */
     function readUrlSearchParams() {
       let params;
       try {
@@ -1798,28 +1816,35 @@
       } catch (_) {
         params = new URLSearchParams();
       }
+
       const rawPara = params.get('para');
       const rawPasses = params.get('pases');
+      const rawSig = params.get('sig');
 
-      if (rawPara && rawPara.trim()) {
-        urlGuestName = rawPara.trim();
-        const linkNameInput = document.getElementById('linkGenNameInput');
-        if (linkNameInput) linkNameInput.value = urlGuestName;
-      } else {
-        const linkNameInput = document.getElementById('linkGenNameInput');
-        if (linkNameInput) linkNameInput.value = SAMPLE_TEST_GUEST.name;
-      }
+      urlGuestName = rawPara && rawPara.trim() ? rawPara.trim() : '';
+      urlSignature = rawSig && rawSig.trim() ? rawSig.trim() : '';
 
       if (rawPasses !== null) {
         const parsedPasses = parseInt(rawPasses, 10);
-        if (!isNaN(parsedPasses) && parsedPasses >= 1) {
-          urlAssignedPasses = Math.min(20, parsedPasses);
-          const linkPassesInput = document.getElementById('linkGenPassesInput');
-          if (linkPassesInput) linkPassesInput.value = String(urlAssignedPasses);
+        if (!isNaN(parsedPasses) && parsedPasses >= 1 && parsedPasses <= 20 && String(parsedPasses) === rawPasses.trim()) {
+          urlAssignedPasses = parsedPasses;
+        } else {
+          urlAssignedPasses = NaN;
         }
       } else {
-        const linkPassesInput = document.getElementById('linkGenPassesInput');
-        if (linkPassesInput) linkPassesInput.value = String(SAMPLE_TEST_GUEST.passes);
+        urlAssignedPasses = null;
+      }
+
+      const linkNameInput = document.getElementById('linkGenNameInput');
+      const linkPassesInput = document.getElementById('linkGenPassesInput');
+      if (linkNameInput) {
+        linkNameInput.value = urlGuestName || SAMPLE_TEST_GUEST.name;
+      }
+      if (linkPassesInput) {
+        const validPreviewPasses = (typeof urlAssignedPasses === 'number' && !isNaN(urlAssignedPasses))
+          ? urlAssignedPasses
+          : SAMPLE_TEST_GUEST.passes;
+        linkPassesInput.value = String(validPreviewPasses);
       }
 
       updateGeneratedInvitePreview();
@@ -1834,53 +1859,167 @@
       updateGeneratedInvitePreview();
       const fb = document.getElementById('generatedLinkFeedback');
       if (fb) {
-        fb.textContent = `Ejemplo cargado: ${SAMPLE_TEST_GUEST.name} con ${SAMPLE_TEST_GUEST.passes} pases.`;
+        fb.textContent = `Enlace firmado de prueba generado: ${SAMPLE_TEST_GUEST.name} con ${SAMPLE_TEST_GUEST.passes} pases.`;
       }
+    }
+
+    /**
+     * Evalúa el estado de invitación:
+     * 1) Previsualización activa desde Modo Anfitriones
+     * 2) Enlace firmado válido (?para=...&pases=...&sig=...)
+     * 3) Invitado registrado en la lista (roster) con ?para=... y ?pases=... coincidente (o por defecto)
+     * 4) Sin enlace o parámetro alterado fuera de invitados registrados
+     */
+    function evaluateInviteLinkStatus() {
+      if (hostAuthenticated && hostPreviewGuestName && hostPreviewGuestName.trim()) {
+        const previewPasses = (typeof hostPreviewPasses === 'number' && hostPreviewPasses >= 1)
+          ? Math.min(20, hostPreviewPasses)
+          : DEFAULT_PASS_QUOTA;
+        return {
+          mode: 'valid_host_preview',
+          validName: hostPreviewGuestName.trim(),
+          validPasses: previewPasses,
+          reason: ''
+        };
+      }
+
+      if (!urlGuestName) {
+        return {
+          mode: 'missing',
+          validName: '',
+          validPasses: DEFAULT_PASS_QUOTA,
+          reason: 'Estás viendo la invitación genérica. Para confirmar tu asistencia necesitás abrir tu enlace personalizado (?para=...&pases=...&sig=...) o figurar en la lista de invitados.'
+        };
+      }
+
+      const matchedRoster = guests.find((g) => normalizeGuestKey(g.name) === normalizeGuestKey(urlGuestName));
+      const hasExplicitPasses = urlAssignedPasses !== null;
+      const validExplicitPasses = typeof urlAssignedPasses === 'number' && !isNaN(urlAssignedPasses) && urlAssignedPasses >= 1 && urlAssignedPasses <= 20;
+
+      if (hasExplicitPasses && !validExplicitPasses) {
+        return {
+          mode: 'tampered',
+          validName: '',
+          validPasses: DEFAULT_PASS_QUOTA,
+          reason: 'El parámetro de pases del enlace no es válido o fue alterado. Solicitá tu enlace original a Miri & Gaby.'
+        };
+      }
+
+      const effectivePasses = validExplicitPasses
+        ? urlAssignedPasses
+        : (matchedRoster ? Math.max(1, Math.min(20, Number(matchedRoster.assignedPasses) || DEFAULT_PASS_QUOTA)) : DEFAULT_PASS_QUOTA);
+
+      const expectedSig = computeInviteSignature(urlGuestName, effectivePasses);
+      const sigValid = Boolean(urlSignature) && urlSignature === expectedSig;
+
+      if (sigValid) {
+        if (matchedRoster) {
+          const rosterPasses = Math.max(1, Math.min(20, Number(matchedRoster.assignedPasses) || DEFAULT_PASS_QUOTA));
+          if (validExplicitPasses && rosterPasses !== urlAssignedPasses) {
+            return {
+              mode: 'tampered',
+              validName: '',
+              validPasses: DEFAULT_PASS_QUOTA,
+              reason: 'El cupo indicado en el enlace no coincide con el registro de invitados. La confirmación está bloqueada.'
+            };
+          }
+        }
+        return {
+          mode: 'valid_url',
+          validName: urlGuestName,
+          validPasses: effectivePasses,
+          reason: ''
+        };
+      }
+
+      if (matchedRoster) {
+        const rosterPasses = Math.max(1, Math.min(20, Number(matchedRoster.assignedPasses) || DEFAULT_PASS_QUOTA));
+        if (validExplicitPasses && urlAssignedPasses !== rosterPasses) {
+          return {
+            mode: 'tampered',
+            validName: '',
+            validPasses: DEFAULT_PASS_QUOTA,
+            reason: 'El cupo en la URL fue alterado respecto al cupo asignado en la lista de invitados.'
+          };
+        }
+        return {
+          mode: 'valid_roster',
+          validName: matchedRoster.name || urlGuestName,
+          validPasses: rosterPasses,
+          reason: ''
+        };
+      }
+
+      return {
+        mode: 'tampered',
+        validName: '',
+        validPasses: DEFAULT_PASS_QUOTA,
+        reason: 'El enlace de invitación no tiene una firma válida y el invitado no figura en la lista registrada. Por seguridad, la confirmación está bloqueada.'
+      };
     }
 
     function getActiveGuestName() {
-      if (hostAuthenticated && hostPreviewGuestName && hostPreviewGuestName.trim()) {
-        return hostPreviewGuestName.trim();
-      }
-      if (urlGuestName && urlGuestName.trim()) {
-        return urlGuestName.trim();
-      }
-      return '';
+      return inviteValidationState.validName || '';
     }
 
-    function resolveActivePassQuota(activeName) {
-      if (hostAuthenticated && typeof hostPreviewPasses === 'number' && hostPreviewPasses >= 1) {
-        return Math.min(20, hostPreviewPasses);
-      }
-      if (typeof urlAssignedPasses === 'number' && urlAssignedPasses >= 1) {
-        return Math.min(20, urlAssignedPasses);
-      }
-      if (activeName) {
-        const matched = guests.find((g) => normalizeGuestKey(g.name) === normalizeGuestKey(activeName));
-        if (matched && Number(matched.assignedPasses) >= 1) {
-          return Math.min(20, Number(matched.assignedPasses));
-        }
-      }
-      return DEFAULT_PASS_QUOTA;
-    }
-
-    function applyGreetingAndQuotaUI(activeName, quota) {
+    function applyGreetingAndQuotaUI(state) {
       const greetingEl = document.getElementById('heroGuestGreeting');
       const quotaBanner = document.getElementById('heroPassQuotaBanner');
       const rsvpNameInput = document.getElementById('rsvpNameField');
       const rsvpQuotaNotice = document.getElementById('rsvpQuotaNotice');
+      const rsvpGateNotice = document.getElementById('rsvpInviteGateNotice');
+      const rsvpControls = document.getElementById('rsvpInteractiveControls');
       const countSelect = document.getElementById('rsvpGuestCountSelect');
+      const submitBtn = document.getElementById('rsvpSubmitBtn');
+      const waBtn = document.getElementById('rsvpWhatsAppBtn');
 
-      const displayName = activeName || 'Queridos Invitados';
-      if (greetingEl) {
-        greetingEl.textContent = `¡Hola, ${displayName}!`;
+      const isAllowed = state.mode === 'valid_url' || state.mode === 'valid_roster' || state.mode === 'valid_host_preview';
+
+      if (isAllowed) {
+        if (greetingEl) greetingEl.textContent = `¡Hola, ${state.validName}!`;
+        const passLabel = state.validPasses === 1 ? '1 pase asignado' : `${state.validPasses} pases asignados`;
+        if (quotaBanner) quotaBanner.textContent = `Cupo: ${passLabel}`;
+
+        if (rsvpNameInput) {
+          rsvpNameInput.value = state.validName;
+          rsvpNameInput.readOnly = true;
+          rsvpNameInput.classList.add('opacity-90', 'cursor-not-allowed', 'bg-papelSuave/70');
+        }
+
+        if (rsvpQuotaNotice) {
+          rsvpQuotaNotice.textContent = `Invitación verificada para ${state.validName} · Cupo máximo: ${passLabel}.`;
+          rsvpQuotaNotice.classList.remove('hidden');
+        }
+        if (rsvpGateNotice) {
+          rsvpGateNotice.textContent = '';
+          rsvpGateNotice.classList.add('hidden');
+        }
+      } else {
+        if (greetingEl) greetingEl.textContent = '¡Hola, Queridos Invitados!';
+        if (quotaBanner) {
+          quotaBanner.textContent = state.mode === 'tampered'
+            ? 'Enlace no válido o alterado'
+            : 'Invitación genérica · Requiere enlace personalizado';
+        }
+
+        if (rsvpNameInput) {
+          rsvpNameInput.value = '';
+          rsvpNameInput.readOnly = true;
+          rsvpNameInput.placeholder = 'Bloqueado hasta contar con un enlace válido';
+          rsvpNameInput.classList.add('opacity-80', 'cursor-not-allowed', 'bg-papelSuave/70');
+        }
+
+        if (rsvpQuotaNotice) {
+          rsvpQuotaNotice.textContent = '';
+          rsvpQuotaNotice.classList.add('hidden');
+        }
+        if (rsvpGateNotice) {
+          rsvpGateNotice.textContent = state.reason;
+          rsvpGateNotice.classList.remove('hidden');
+        }
       }
 
-      if (rsvpNameInput && activeName) {
-        rsvpNameInput.value = activeName;
-      }
-
-      const maxAllowed = Math.max(1, Math.min(20, Number(quota) || DEFAULT_PASS_QUOTA));
+      const maxAllowed = Math.max(1, Math.min(20, Number(state.validPasses) || DEFAULT_PASS_QUOTA));
       if (countSelect) {
         const prevSelected = parseInt(countSelect.value, 10) || 1;
         countSelect.innerHTML = '';
@@ -1893,65 +2032,36 @@
         countSelect.value = String(Math.min(prevSelected, maxAllowed));
       }
 
-      const passLabel = maxAllowed === 1 ? '1 pase asignado' : `${maxAllowed} pases asignados`;
-      if (quotaBanner) {
-        quotaBanner.textContent = `Cupo: ${passLabel}`;
+      if (rsvpControls) {
+        rsvpControls.classList.toggle('opacity-50', !isAllowed);
+        rsvpControls.classList.toggle('pointer-events-none', !isAllowed);
       }
-      if (rsvpQuotaNotice) {
-        rsvpQuotaNotice.textContent = `Cupo disponible para esta invitación: hasta ${passLabel}.`;
-        rsvpQuotaNotice.classList.remove('hidden');
-      }
+      if (submitBtn) submitBtn.disabled = !isAllowed;
+      if (waBtn) waBtn.disabled = !isAllowed;
 
       toggleCompanionsField();
     }
 
     function reconcileDynamicGreetingAndQuota() {
-      const activeName = getActiveGuestName();
-      const quota = resolveActivePassQuota(activeName);
-      applyGreetingAndQuotaUI(activeName, quota);
+      inviteValidationState = evaluateInviteLinkStatus();
+      applyGreetingAndQuotaUI(inviteValidationState);
     }
 
     function handleRsvpNameInput() {
-      const rsvpNameVal = (document.getElementById('rsvpNameField')?.value || '').trim();
-      const matched = rsvpNameVal
-        ? guests.find((g) => normalizeGuestKey(g.name) === normalizeGuestKey(rsvpNameVal))
-        : null;
-      const quota = (hostAuthenticated && hostPreviewPasses)
-        || urlAssignedPasses
-        || (matched ? Math.min(20, Number(matched.assignedPasses) || DEFAULT_PASS_QUOTA) : DEFAULT_PASS_QUOTA);
-      const countSelect = document.getElementById('rsvpGuestCountSelect');
-      const rsvpQuotaNotice = document.getElementById('rsvpQuotaNotice');
-
-      const maxAllowed = Math.max(1, Math.min(20, Number(quota) || DEFAULT_PASS_QUOTA));
-      if (countSelect) {
-        const prevSelected = parseInt(countSelect.value, 10) || 1;
-        countSelect.innerHTML = '';
-        for (let i = 1; i <= maxAllowed; i++) {
-          const opt = document.createElement('option');
-          opt.value = String(i);
-          opt.textContent = i === 1 ? '1 persona' : `${i} personas`;
-          countSelect.appendChild(opt);
-        }
-        countSelect.value = String(Math.min(prevSelected, maxAllowed));
-      }
-
-      if (rsvpQuotaNotice) {
-        rsvpQuotaNotice.textContent = `Cupo disponible para esta invitación: hasta ${maxAllowed === 1 ? '1 pase asignado' : `${maxAllowed} pases asignados`}.`;
-        rsvpQuotaNotice.classList.remove('hidden');
-      }
-      toggleCompanionsField();
+      reconcileDynamicGreetingAndQuota();
     }
 
     function buildInviteUrlString(guestName, passesCount) {
       const pathname = window.location.pathname || '';
-      const basePath = pathname.endsWith('.html') ? pathname : 'invitacion-boda.html';
-      const params = new URLSearchParams();
-      if (guestName && guestName.trim()) {
-        params.set('para', guestName.trim());
-      }
+      const basePath = pathname.endsWith('.html') ? pathname : (pathname || 'index.html');
+      const cleanName = (guestName && guestName.trim()) ? guestName.trim() : SAMPLE_TEST_GUEST.name;
       const p = parseInt(passesCount, 10);
       const safePasses = (!isNaN(p) && p >= 1) ? Math.min(20, p) : DEFAULT_PASS_QUOTA;
+      const sig = computeInviteSignature(cleanName, safePasses);
+      const params = new URLSearchParams();
+      params.set('para', cleanName);
       params.set('pases', String(safePasses));
+      params.set('sig', sig);
       return `${basePath}?${params.toString()}`;
     }
 
@@ -1996,9 +2106,6 @@
       document.getElementById('inicio')?.scrollIntoView({ behavior: 'smooth' });
     }
 
-    /**
-     * Carga y compresión automática en canvas del navegador para la foto de los novios.
-     */
     function compressImageFileToDataUrl(file, maxWidth = 960, quality = 0.8) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -2043,7 +2150,6 @@
         renderWeddingPage();
         if (statusEl) statusEl.textContent = 'Foto comprimida y guardada.';
       } catch (err) {
-        console.warn('Aviso al procesar imagen:', err?.message || err);
         if (statusEl) statusEl.textContent = `Error al procesar imagen: ${err.message}`;
       }
     }
@@ -2211,9 +2317,6 @@
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
     }
 
-    /**
-     * Confirmación RSVP deduplicada y acotada al cupo asignado.
-     */
     function toggleAttendanceFields() {
       const choice = document.querySelector('input[name="rsvpAttendance"]:checked')?.value || 'yes';
       const block = document.getElementById('rsvpAttendanceBlock');
@@ -2233,19 +2336,21 @@
     }
 
     function buildRsvpSummaryObject() {
-      const nameInput = document.getElementById('rsvpNameField');
-      const nameVal = nameInput ? nameInput.value.trim() : '';
+      reconcileDynamicGreetingAndQuota();
       const errEl = document.getElementById('rsvpErrorNotice');
+      const isAllowed = inviteValidationState.mode === 'valid_url'
+        || inviteValidationState.mode === 'valid_roster'
+        || inviteValidationState.mode === 'valid_host_preview';
 
-      if (!nameVal) {
+      if (!isAllowed || !inviteValidationState.validName) {
         if (errEl) {
-          errEl.textContent = 'Por favor ingresa tu nombre o el de tu familia.';
+          errEl.textContent = inviteValidationState.reason || 'Se requiere un enlace válido o estar registrado en la lista de invitados.';
           errEl.classList.remove('hidden');
         }
-        nameInput?.focus();
         return null;
       }
 
+      const nameVal = inviteValidationState.validName.trim();
       if (errEl) {
         errEl.textContent = '';
         errEl.classList.add('hidden');
@@ -2253,9 +2358,7 @@
 
       const choice = document.querySelector('input[name="rsvpAttendance"]:checked')?.value || 'yes';
       const matchedRoster = guests.find((g) => normalizeGuestKey(g.name) === normalizeGuestKey(nameVal));
-      const effectiveQuota = (hostAuthenticated && hostPreviewPasses)
-        || urlAssignedPasses
-        || (matchedRoster ? Math.min(20, Number(matchedRoster.assignedPasses) || DEFAULT_PASS_QUOTA) : DEFAULT_PASS_QUOTA);
+      const effectiveQuota = Math.max(1, Math.min(20, Number(inviteValidationState.validPasses) || DEFAULT_PASS_QUOTA));
 
       let attendeesCount = 0;
       let normalizedStatus = 'pending';
@@ -2266,7 +2369,7 @@
         statusLabel = 'Sí, asistiré';
         const selected = parseInt(document.getElementById('rsvpGuestCountSelect')?.value || '1', 10);
         attendeesCount = isNaN(selected) ? 1 : Math.max(1, selected);
-        if (effectiveQuota && attendeesCount > effectiveQuota) {
+        if (attendeesCount > effectiveQuota) {
           attendeesCount = effectiveQuota;
         }
       } else if (choice === 'no') {
@@ -2357,7 +2460,7 @@
     }
 
     function handleRsvpSubmit(event) {
-      event.preventDefault();
+      if (event) event.preventDefault();
       const built = buildRsvpSummaryObject();
       if (!built) return;
 
@@ -2391,9 +2494,6 @@
       copyTextFallback(lastRsvpSummaryText, 'rsvpSummaryCopyStatus', 'Resumen copiado al portapapeles.');
     }
 
-    /**
-     * Contadores exactos y sección "Quiénes Confirmaron" para Modo Anfitriones.
-     */
     function computeGuestMetrics() {
       let confirmedGuests = 0;
       let confirmedGroups = 0;
@@ -2859,9 +2959,6 @@
       sections.forEach((s) => io.observe(s));
     }
 
-    /**
-     * Barra flotante inferior y exportación limpia del index.html con Firebase pre-configurado.
-     */
     function toggleExporterBar(forceOpen) {
       const box = document.getElementById('exporterExpandedBox');
       const chev = document.getElementById('exporterChevron');
@@ -2930,24 +3027,72 @@
         document.body.removeChild(link);
         URL.revokeObjectURL(url);
         if (statusEl) statusEl.textContent = 'Descargado index.html listo para GitHub Pages.';
-      } catch (err) {
-        console.warn('Aviso al descargar index.html:', err?.message || err);
+      } catch (_) {
         if (statusEl) statusEl.textContent = 'No se pudo iniciar la descarga.';
       }
     }
 
+    // Exponer explícitamente todas las funciones de control en window para compatibilidad global
+    Object.assign(window, {
+      openHostPinGate,
+      closeHostPinGate,
+      submitHostPinGate,
+      lockHostSession,
+      collapseHostPanel,
+      updateHostPinValue,
+      saveFirebaseJsonConfig,
+      clearFirebaseJsonConfig,
+      loadSampleTestLink,
+      handleRsvpNameInput,
+      updateGeneratedInvitePreview,
+      copyGeneratedInviteLink,
+      previewGeneratedInviteInPage,
+      handlePhotoFileSelect,
+      handlePhotoDragOver,
+      handlePhotoDragLeave,
+      handlePhotoDrop,
+      handlePhotoUrlInput,
+      syncEventConfiguration,
+      restoreDefaultEventValues,
+      copyGiftDetails,
+      copyLocationInfo,
+      shareLocationWhatsApp,
+      toggleAttendanceFields,
+      toggleCompanionsField,
+      handleRsvpSubmit,
+      confirmAndOpenWhatsApp,
+      copyRsvpSummaryText,
+      copyConfirmedRosterList,
+      copyNumericSummary,
+      exportGuestsCsvFile,
+      addOrUpdateRosterGuest,
+      setGuestFilter,
+      openEditGuestModal,
+      closeEditGuestModal,
+      saveEditGuestModal,
+      removeGuestRecord,
+      downloadCalendarIcs,
+      toggleExporterBar,
+      copyFinalIndexHtml,
+      downloadFinalIndexHtml
+    });
+
     document.addEventListener('DOMContentLoaded', () => {
-      loadInitialStorage();
-      readUrlSearchParams();
-      fillHostConfigInputs();
-      renderWeddingPage();
-      reconcileDynamicGreetingAndQuota();
-      toggleAttendanceFields();
-      refreshHostCounters();
-      renderGuestTable();
-      updateCountdown();
-      setInterval(updateCountdown, 1000);
-      observeSections();
+      try {
+        loadInitialStorage();
+        readUrlSearchParams();
+        fillHostConfigInputs();
+        renderWeddingPage();
+        reconcileDynamicGreetingAndQuota();
+        toggleAttendanceFields();
+        refreshHostCounters();
+        renderGuestTable();
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+        observeSections();
+      } catch (err) {
+        console.warn('Error controlado durante el arranque:', err?.message || err);
+      }
     });
   </script>
 </body>
