@@ -62,6 +62,7 @@
       background-color: #FAF8F5;
       color: #1E293B;
       overflow-x: hidden;
+      padding-bottom: 5rem;
     }
 
     .couple-title-legible {
@@ -1213,6 +1214,54 @@
     </p>
   </footer>
 
+  <!-- Barra flotante plegable inferior para exportar o copiar el index.html con Firebase pre-configurado -->
+  <div id="exporterFloatingBar" class="fixed bottom-3 right-3 left-3 sm:left-auto z-40 max-w-xl sm:w-auto">
+    <div id="exporterExpandedBox" class="hidden mb-2 rounded-2xl bg-superficie/98 backdrop-blur-md border border-azulOscuro/30 shadow-2xl p-4 space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[10px] uppercase tracking-[0.2em] text-azulOscuro font-semibold">Exportar index.html</span>
+        <button
+          type="button"
+          onclick="toggleExporterBar(false)"
+          class="text-xs text-tintaSecundaria hover:text-tinta px-1.5 py-0.5 cursor-pointer"
+        >
+          Ocultar ▾
+        </button>
+      </div>
+      <p class="text-xs text-tintaSecundaria leading-relaxed">
+        Proyecto <strong class="text-tinta">miri-y-gaby-boda</strong> pre-cargado en <code class="text-azulProfundo">boda_miri_gaby_2027_firebase_cfg_v1</code> (salvo que uses <em>Usar localStorage</em>).
+      </p>
+      <div class="flex flex-wrap items-center gap-2 pt-1">
+        <button
+          type="button"
+          onclick="copyFinalIndexHtml()"
+          class="flex-1 py-2 px-3.5 rounded-xl bg-papel hover:bg-papelSuave border border-azulOscuro/25 text-xs font-medium text-tinta transition-colors cursor-pointer"
+        >
+          Copiar index.html
+        </button>
+        <button
+          type="button"
+          onclick="downloadFinalIndexHtml()"
+          class="flex-1 py-2 px-4 rounded-xl bg-azulOscuro hover:bg-azulProfundo text-white text-xs font-semibold transition-colors cursor-pointer"
+        >
+          Descargar index.html
+        </button>
+      </div>
+      <p id="exporterBarStatus" class="text-xs text-azulProfundo font-medium min-h-[1rem]"></p>
+    </div>
+
+    <div class="flex justify-end">
+      <button
+        id="exporterToggleBtn"
+        type="button"
+        onclick="toggleExporterBar()"
+        class="inline-flex items-center gap-2 rounded-full bg-azulProfundo hover:bg-azulOscuro text-white border border-azulOscuro/40 px-4 py-2.5 text-xs font-medium shadow-lg transition-all cursor-pointer"
+      >
+        <span>Exportar index.html</span>
+        <span id="exporterChevron">▴</span>
+      </button>
+    </div>
+  </div>
+
   <!-- Sincronización opcional con Firebase (Auth + Firestore) y respaldo automático en localStorage -->
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -1227,11 +1276,25 @@
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const FB_STORAGE_KEY = 'boda_miri_gaby_2027_firebase_cfg_v1';
+    const FB_OPTED_OUT_KEY = 'boda_miri_gaby_2027_firebase_opt_out_v1';
     let unsubEventDoc = null;
     let unsubGuestsCol = null;
 
     async function initFirebaseSync() {
-      const rawJson = localStorage.getItem(FB_STORAGE_KEY);
+      const optedOut = localStorage.getItem(FB_OPTED_OUT_KEY) === '1';
+      let rawJson = localStorage.getItem(FB_STORAGE_KEY);
+
+      if (!optedOut && (!rawJson || !rawJson.trim()) && window.__DEFAULT_FIREBASE_CONFIG__) {
+        rawJson = JSON.stringify(window.__DEFAULT_FIREBASE_CONFIG__, null, 2);
+        try {
+          localStorage.setItem(FB_STORAGE_KEY, rawJson);
+          const fbInput = document.getElementById('cfgFirebaseJsonInput');
+          if (fbInput && !fbInput.value.trim()) {
+            fbInput.value = rawJson;
+          }
+        } catch (_) {}
+      }
+
       if (!rawJson || !rawJson.trim()) {
         window.__setStorageModeBadge?.('Almacenamiento: localStorage');
         window.__setFirebaseSyncStatus?.('Usando localStorage.');
@@ -1336,8 +1399,20 @@
     const GUESTS_STORAGE_KEY = 'boda_miri_gaby_2027_guests_data_v7';
     const PIN_STORAGE_KEY = 'boda_miri_gaby_2027_host_pin_hash_v7';
     const FB_STORAGE_KEY = 'boda_miri_gaby_2027_firebase_cfg_v1';
+    const FB_OPTED_OUT_KEY = 'boda_miri_gaby_2027_firebase_opt_out_v1';
     const DEFAULT_PASS_QUOTA = 2;
     const SAMPLE_TEST_GUEST = { name: 'Lucía Fernández', passes: 2 };
+
+    const MIRI_Y_GABY_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyByHb3F0hW2ZGVPLvVTuvdjfK1sflgXuKQ",
+      authDomain: "miri-y-gaby-boda.firebaseapp.com",
+      projectId: "miri-y-gaby-boda",
+      storageBucket: "miri-y-gaby-boda.firebasestorage.app",
+      messagingSenderId: "49778221633",
+      appId: "1:49778221633:web:8210b0b4916356ad731cc0",
+      measurementId: "G-7S4XFWMTKH"
+    };
+    window.__DEFAULT_FIREBASE_CONFIG__ = MIRI_Y_GABY_FIREBASE_CONFIG;
 
     const DEFAULT_EVENT = {
       name1: 'Miri',
@@ -1455,9 +1530,18 @@
         guests = [];
       }
 
+      const optedOut = localStorage.getItem(FB_OPTED_OUT_KEY) === '1';
+      let savedFb = localStorage.getItem(FB_STORAGE_KEY);
+      if (!optedOut && (!savedFb || !savedFb.trim())) {
+        savedFb = JSON.stringify(MIRI_Y_GABY_FIREBASE_CONFIG, null, 2);
+        try {
+          localStorage.setItem(FB_STORAGE_KEY, savedFb);
+        } catch (_) {}
+      }
+
       const fbInput = document.getElementById('cfgFirebaseJsonInput');
       if (fbInput) {
-        fbInput.value = localStorage.getItem(FB_STORAGE_KEY) || '';
+        fbInput.value = optedOut ? '' : (savedFb || '');
       }
     }
 
@@ -1647,6 +1731,7 @@
           if (statusEl) statusEl.textContent = 'El JSON debe incluir apiKey y projectId.';
           return;
         }
+        localStorage.removeItem(FB_OPTED_OUT_KEY);
         localStorage.setItem(FB_STORAGE_KEY, JSON.stringify(parsed, null, 2));
         if (typeof window.__reloadFirebaseSync === 'function') {
           window.__reloadFirebaseSync();
@@ -1657,6 +1742,7 @@
     }
 
     function clearFirebaseJsonConfig() {
+      localStorage.setItem(FB_OPTED_OUT_KEY, '1');
       localStorage.removeItem(FB_STORAGE_KEY);
       const textarea = document.getElementById('cfgFirebaseJsonInput');
       if (textarea) textarea.value = '';
@@ -2727,6 +2813,83 @@
         });
       }, { threshold: 0.1 });
       sections.forEach((s) => io.observe(s));
+    }
+
+    /**
+     * Barra flotante inferior y exportación limpia del index.html con Firebase pre-configurado.
+     */
+    function toggleExporterBar(forceOpen) {
+      const box = document.getElementById('exporterExpandedBox');
+      const chev = document.getElementById('exporterChevron');
+      if (!box) return;
+      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : box.classList.contains('hidden');
+      box.classList.toggle('hidden', !shouldOpen);
+      if (chev) chev.textContent = shouldOpen ? '▾' : '▴';
+    }
+
+    function buildExportableIndexHtml() {
+      const clone = document.documentElement.cloneNode(true);
+      clone.querySelector('#exporterFloatingBar')?.remove();
+      const bodyEl = clone.querySelector('body');
+      if (bodyEl) {
+        bodyEl.style.paddingBottom = '';
+      }
+
+      const optedOut = localStorage.getItem(FB_OPTED_OUT_KEY) === '1';
+      let cfgToEmbed = MIRI_Y_GABY_FIREBASE_CONFIG;
+      if (!optedOut) {
+        try {
+          const raw = localStorage.getItem(FB_STORAGE_KEY);
+          if (raw && raw.trim()) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.apiKey && parsed.projectId) {
+              cfgToEmbed = parsed;
+            }
+          }
+        } catch (_) {}
+      }
+
+      const serializedCfg = JSON.stringify(cfgToEmbed, null, 2);
+      const serializedOptOut = optedOut ? 'true' : 'false';
+
+      let htmlOut = '<!DOCTYPE html>\n' + clone.outerHTML;
+      htmlOut = htmlOut.replace(
+        /const MIRI_Y_GABY_FIREBASE_CONFIG = \{[\s\S]*?\};/,
+        `const MIRI_Y_GABY_FIREBASE_CONFIG = ${serializedCfg};`
+      );
+      htmlOut = htmlOut.replace(
+        /const optedOut = localStorage\.getItem\(FB_OPTED_OUT_KEY\) === '1';/,
+        `const optedOut = ${serializedOptOut} || localStorage.getItem(FB_OPTED_OUT_KEY) === '1';`
+      );
+      return htmlOut;
+    }
+
+    function copyFinalIndexHtml() {
+      copyTextFallback(
+        buildExportableIndexHtml(),
+        'exporterBarStatus',
+        'index.html copiado al portapapeles.'
+      );
+    }
+
+    function downloadFinalIndexHtml() {
+      const statusEl = document.getElementById('exporterBarStatus');
+      try {
+        const htmlContent = buildExportableIndexHtml();
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'index.html';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        if (statusEl) statusEl.textContent = 'Descargado index.html listo para GitHub Pages.';
+      } catch (err) {
+        console.error('Error al descargar index.html:', err);
+        if (statusEl) statusEl.textContent = 'No se pudo iniciar la descarga.';
+      }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
