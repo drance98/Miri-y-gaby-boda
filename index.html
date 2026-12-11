@@ -62,7 +62,6 @@
       background-color: #FAF8F5;
       color: #1E293B;
       overflow-x: hidden;
-      padding-bottom: 5rem;
     }
 
     .couple-title-legible {
@@ -95,7 +94,7 @@
 <body class="paper-grid antialiased selection:bg-azulSuave selection:text-azulProfundo">
 
   <!-- Reproductor de audio de fondo apuntando a ./cancion.mp3 en bucle -->
-  <audio id="weddingMusic" src="./cancion.mp3" loop preload="metadata"></audio>
+  <audio id="weddingMusic" src="./cancion.mp3" autoplay loop preload="auto"></audio>
 
   <!-- Barra superior: monograma M & G, navegación, control de música y botón Modo Anfitriones -->
   <header class="sticky top-0 z-40 w-full bg-papel/92 backdrop-blur-md border-b border-azulOscuro/15">
@@ -1235,54 +1234,6 @@
     </p>
   </footer>
 
-  <!-- Barra flotante plegable inferior para exportar o copiar el index.html con Firebase pre-configurado -->
-  <div id="exporterFloatingBar" class="fixed bottom-3 right-3 left-3 sm:left-auto z-40 max-w-xl sm:w-auto">
-    <div id="exporterExpandedBox" class="hidden mb-2 rounded-2xl bg-superficie/98 backdrop-blur-md border border-azulOscuro/30 shadow-2xl p-4 space-y-2.5">
-      <div class="flex items-center justify-between gap-2">
-        <span class="text-[10px] uppercase tracking-[0.2em] text-azulOscuro font-semibold">Exportar index.html</span>
-        <button
-          type="button"
-          onclick="toggleExporterBar(false)"
-          class="text-xs text-tintaSecundaria hover:text-tinta px-1.5 py-0.5 cursor-pointer"
-        >
-          Ocultar ▾
-        </button>
-      </div>
-      <p class="text-xs text-tintaSecundaria leading-relaxed">
-        Proyecto <strong class="text-tinta">miri-y-gaby-boda</strong> pre-cargado en <code class="text-azulProfundo">boda_miri_gaby_2027_firebase_cfg_v1</code> (salvo que uses <em>Usar localStorage</em>).
-      </p>
-      <div class="flex flex-wrap items-center gap-2 pt-1">
-        <button
-          type="button"
-          onclick="copyFinalIndexHtml()"
-          class="flex-1 py-2 px-3.5 rounded-xl bg-papel hover:bg-papelSuave border border-azulOscuro/25 text-xs font-medium text-tinta transition-colors cursor-pointer"
-        >
-          Copiar index.html
-        </button>
-        <button
-          type="button"
-          onclick="downloadFinalIndexHtml()"
-          class="flex-1 py-2 px-4 rounded-xl bg-azulOscuro hover:bg-azulProfundo text-white text-xs font-semibold transition-colors cursor-pointer"
-        >
-          Descargar index.html
-        </button>
-      </div>
-      <p id="exporterBarStatus" class="text-xs text-azulProfundo font-medium min-h-[1rem]"></p>
-    </div>
-
-    <div class="flex justify-end">
-      <button
-        id="exporterToggleBtn"
-        type="button"
-        onclick="toggleExporterBar()"
-        class="inline-flex items-center gap-2 rounded-full bg-azulProfundo hover:bg-azulOscuro text-white border border-azulOscuro/40 px-4 py-2.5 text-xs font-medium shadow-lg transition-all cursor-pointer"
-      >
-        <span>Exportar index.html</span>
-        <span id="exporterChevron">▴</span>
-      </button>
-    </div>
-  </div>
-
   <!-- Sincronización opcional con Firebase (Auth + Firestore) y respaldo automático en localStorage -->
   <script type="module">
     const FB_STORAGE_KEY = 'boda_miri_gaby_2027_firebase_cfg_v1';
@@ -1515,6 +1466,7 @@
     let hostPreviewPasses = null;
     let hostAuthenticated = false;
     let lastRsvpSummaryText = '';
+    let musicUnlockListenersAttached = false;
 
     /**
      * Sincroniza el estado visual del botón de música según el elemento #weddingMusic.
@@ -1541,12 +1493,96 @@
       }
     }
 
+    function detachMusicUnlockListeners() {
+      musicUnlockListenersAttached = false;
+      if (window.__musicUnlockHandler) {
+        document.removeEventListener('pointerdown', window.__musicUnlockHandler, true);
+        document.removeEventListener('keydown', window.__musicUnlockHandler, true);
+        document.removeEventListener('touchstart', window.__musicUnlockHandler, true);
+        window.__musicUnlockHandler = null;
+      }
+    }
+
     /**
-     * Alterna entre reproducir y pausar el audio ./cancion.mp3 con manejo seguro de errores.
+     * Si el navegador bloquea la reproducción automática al cargar, registra oyentes
+     * para iniciar la música en la primera interacción del usuario (clic, toque o tecla).
+     */
+    function attachMusicUnlockOnFirstInteraction() {
+      if (musicUnlockListenersAttached) return;
+      const audio = document.getElementById('weddingMusic');
+      if (!audio || !audio.paused) return;
+
+      musicUnlockListenersAttached = true;
+      const unlockHandler = () => {
+        const targetAudio = document.getElementById('weddingMusic');
+        if (!targetAudio) {
+          detachMusicUnlockListeners();
+          return;
+        }
+        try {
+          const promise = targetAudio.play();
+          if (promise && typeof promise.then === 'function') {
+            promise
+              .then(() => {
+                detachMusicUnlockListeners();
+                syncMusicButtonUI();
+              })
+              .catch(() => {
+                syncMusicButtonUI();
+              });
+          } else {
+            detachMusicUnlockListeners();
+            syncMusicButtonUI();
+          }
+        } catch (_) {
+          syncMusicButtonUI();
+        }
+      };
+
+      window.__musicUnlockHandler = unlockHandler;
+      document.addEventListener('pointerdown', unlockHandler, true);
+      document.addEventListener('keydown', unlockHandler, true);
+      document.addEventListener('touchstart', unlockHandler, true);
+    }
+
+    /**
+     * Intenta reproducir automáticamente ./cancion.mp3 al cargar la invitación.
+     * Si el navegador bloquea el autoplay con sonido, deja listo el arranque en la primera interacción.
+     */
+    function tryAutoplayWeddingMusic() {
+      const audio = document.getElementById('weddingMusic');
+      if (!audio) return;
+      audio.volume = 0.65;
+
+      try {
+        const promise = audio.play();
+        if (promise && typeof promise.then === 'function') {
+          promise
+            .then(() => {
+              detachMusicUnlockListeners();
+              syncMusicButtonUI();
+            })
+            .catch(() => {
+              syncMusicButtonUI();
+              attachMusicUnlockOnFirstInteraction();
+            });
+        } else {
+          syncMusicButtonUI();
+          if (audio.paused) {
+            attachMusicUnlockOnFirstInteraction();
+          }
+        }
+      } catch (_) {
+        syncMusicButtonUI();
+        attachMusicUnlockOnFirstInteraction();
+      }
+    }
+
+    /**
+     * Alterna entre reproducir y pausar el audio ./cancion.mp3 desde el botón del encabezado.
      */
     function toggleWeddingMusic() {
       const audio = document.getElementById('weddingMusic');
-      const label = document.getElementById('musicBtnLabel');
       if (!audio) return;
 
       try {
@@ -1555,16 +1591,18 @@
           if (playPromise && typeof playPromise.then === 'function') {
             playPromise
               .then(() => {
+                detachMusicUnlockListeners();
                 syncMusicButtonUI();
               })
               .catch(() => {
-                if (label) label.textContent = 'Música';
                 syncMusicButtonUI();
               });
           } else {
+            detachMusicUnlockListeners();
             syncMusicButtonUI();
           }
         } else {
+          detachMusicUnlockListeners();
           audio.pause();
           syncMusicButtonUI();
         }
@@ -1577,14 +1615,14 @@
       const audio = document.getElementById('weddingMusic');
       if (!audio) return;
       audio.volume = 0.65;
-      audio.addEventListener('play', syncMusicButtonUI);
+      audio.addEventListener('play', () => {
+        detachMusicUnlockListeners();
+        syncMusicButtonUI();
+      });
       audio.addEventListener('pause', syncMusicButtonUI);
       audio.addEventListener('ended', syncMusicButtonUI);
       audio.addEventListener('error', () => {
-        const label = document.getElementById('musicBtnLabel');
-        if (label && audio.paused) {
-          label.textContent = 'Música';
-        }
+        syncMusicButtonUI();
       });
       syncMusicButtonUI();
     }
@@ -3042,81 +3080,9 @@
       sections.forEach((s) => io.observe(s));
     }
 
-    function toggleExporterBar(forceOpen) {
-      const box = document.getElementById('exporterExpandedBox');
-      const chev = document.getElementById('exporterChevron');
-      if (!box) return;
-      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : box.classList.contains('hidden');
-      box.classList.toggle('hidden', !shouldOpen);
-      if (chev) chev.textContent = shouldOpen ? '▾' : '▴';
-    }
-
-    function buildExportableIndexHtml() {
-      const clone = document.documentElement.cloneNode(true);
-      clone.querySelector('#exporterFloatingBar')?.remove();
-      const bodyEl = clone.querySelector('body');
-      if (bodyEl) {
-        bodyEl.style.paddingBottom = '';
-      }
-
-      const optedOut = safeStorageGet(FB_OPTED_OUT_KEY) === '1';
-      let cfgToEmbed = MIRI_Y_GABY_FIREBASE_CONFIG;
-      if (!optedOut) {
-        try {
-          const raw = safeStorageGet(FB_STORAGE_KEY);
-          if (raw && raw.trim()) {
-            const parsed = JSON.parse(raw);
-            if (parsed && parsed.apiKey && parsed.projectId) {
-              cfgToEmbed = parsed;
-            }
-          }
-        } catch (_) {}
-      }
-
-      const serializedCfg = JSON.stringify(cfgToEmbed, null, 2);
-      const serializedOptOut = optedOut ? 'true' : 'false';
-
-      let htmlOut = '<!DOCTYPE html>\n' + clone.outerHTML;
-      htmlOut = htmlOut.replace(
-        /const MIRI_Y_GABY_FIREBASE_CONFIG = \{[\s\S]*?\};/,
-        `const MIRI_Y_GABY_FIREBASE_CONFIG = ${serializedCfg};`
-      );
-      htmlOut = htmlOut.replace(
-        /const optedOut = safeReadStorage\(FB_OPTED_OUT_KEY\) === '1';/,
-        `const optedOut = ${serializedOptOut} || safeReadStorage(FB_OPTED_OUT_KEY) === '1';`
-      );
-      return htmlOut;
-    }
-
-    function copyFinalIndexHtml() {
-      copyTextFallback(
-        buildExportableIndexHtml(),
-        'exporterBarStatus',
-        'index.html copiado al portapapeles.'
-      );
-    }
-
-    function downloadFinalIndexHtml() {
-      const statusEl = document.getElementById('exporterBarStatus');
-      try {
-        const htmlContent = buildExportableIndexHtml();
-        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = 'index.html';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-        if (statusEl) statusEl.textContent = 'Descargado index.html listo para GitHub Pages.';
-      } catch (_) {
-        if (statusEl) statusEl.textContent = 'No se pudo iniciar la descarga.';
-      }
-    }
-
     // Exponer explícitamente todas las funciones de control en window para compatibilidad global
     Object.assign(window, {
+      tryAutoplayWeddingMusic,
       toggleWeddingMusic,
       openHostPinGate,
       closeHostPinGate,
@@ -3155,10 +3121,7 @@
       closeEditGuestModal,
       saveEditGuestModal,
       removeGuestRecord,
-      downloadCalendarIcs,
-      toggleExporterBar,
-      copyFinalIndexHtml,
-      downloadFinalIndexHtml
+      downloadCalendarIcs
     });
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -3173,6 +3136,7 @@
         refreshHostCounters();
         renderGuestTable();
         updateCountdown();
+        tryAutoplayWeddingMusic();
         setInterval(updateCountdown, 1000);
         observeSections();
       } catch (err) {
