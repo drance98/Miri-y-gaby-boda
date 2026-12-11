@@ -4,7 +4,7 @@
   <!-- Configuración de vista adaptativa y codificación UTF-8 -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Miri & Gaby — Sábado 13 de Marzo de 2027 · GMT-3</title>
+  <title>Miri &amp; Gaby — Sábado 13 de Marzo de 2027 · GMT-3</title>
 
   <!-- Tailwind CSS vía CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -94,17 +94,17 @@
 </head>
 <body class="paper-grid antialiased selection:bg-azulSuave selection:text-azulProfundo">
 
-  <!-- Barra superior: monograma M & G, navegación y botón Modo Anfitriones -->
+  <!-- Barra superior: monograma M & G, navegación y botón Modo Anfitriones (vista de solo lectura para invitados) -->
   <header class="sticky top-0 z-40 w-full bg-papel/92 backdrop-blur-md border-b border-azulOscuro/15">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3 min-w-0">
-      <a href="#inicio" class="flex items-center gap-2.5 text-tinta hover:opacity-90 transition-opacity shrink-0">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <a href="#inicio" class="flex items-center gap-2.5 text-tinta hover:opacity-90 transition-opacity">
         <span
-          class="inline-flex items-center justify-center w-9 h-9 rounded-full border border-azulOscuro/35 bg-superficie text-xs font-bold text-azulProfundo tracking-wider shadow-2xs shrink-0"
+          class="inline-flex items-center justify-center w-9 h-9 rounded-full border border-azulOscuro/35 bg-superficie text-xs font-bold text-azulProfundo tracking-wider shadow-2xs"
         >
-          M & G
+          M &amp; G
         </span>
-        <span class="couple-title-legible text-2xl sm:text-3xl text-azulProfundo whitespace-nowrap">
-          Miri <span class="text-azulOscuro font-normal not-italic">&</span> Gaby
+        <span class="couple-title-legible text-2xl sm:text-3xl text-azulProfundo">
+          Miri <span class="text-azulOscuro font-normal not-italic">&amp;</span> Gaby
         </span>
       </a>
 
@@ -117,17 +117,17 @@
       <button
         type="button"
         onclick="openHostPinGate()"
-        class="px-3.5 py-2 rounded-full text-xs font-medium tracking-wide border border-azulOscuro/30 bg-superficie hover:bg-azulSuave text-azulProfundo transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer shrink-0"
+        class="px-3.5 py-2 rounded-full text-xs font-medium tracking-wide border border-azulOscuro/30 bg-superficie hover:bg-azulSuave text-azulProfundo transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
       >
-        <svg class="w-3.5 h-3.5 text-azulOscuro shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <svg class="w-3.5 h-3.5 text-azulOscuro" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
         </svg>
-        <span class="whitespace-nowrap">Modo Anfitriones</span>
+        <span>Modo Anfitriones</span>
       </button>
     </div>
   </header>
 
-  <!-- Modal de PIN para Modo Anfitriones -->
+  <!-- Modal de PIN para Modo Anfitriones (sin pistas ni valores del PIN expuestos) -->
   <div id="hostPinModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-superficie rounded-3xl max-w-sm w-full p-6 sm:p-7 border border-azulOscuro/25 shadow-2xl space-y-4">
       <div class="text-center">
@@ -141,7 +141,7 @@
           Modo Anfitriones
         </h3>
         <p class="text-xs text-tintaSecundaria mt-1">
-          Panel privado de Miri & Gaby.
+          Panel privado de Miri &amp; Gaby.
         </p>
       </div>
 
@@ -190,7 +190,7 @@
             </span>
           </div>
           <h2 class="font-editorial text-2xl sm:text-4xl font-semibold text-tinta mt-0.5">
-            Conteo, Quiénes Confirmaron y Enlaces · Miri & Gaby
+            Conteo, Quiénes Confirmaron y Enlaces · Miri &amp; Gaby
           </h2>
         </div>
 
@@ -289,17 +289,14 @@
         <div id="whoConfirmedCardsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </div>
 
-      <!-- 3. Generador de enlaces (?para=...&pases=...&sig=...) -->
+      <!-- 3. Generador de enlaces (?para=...&pases=...) con ejemplo de prueba listo -->
       <div class="rounded-3xl bg-papel/85 border border-azulOscuro/20 p-5 sm:p-6 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <span class="text-[11px] uppercase tracking-[0.2em] text-azulOscuro font-semibold">Enlaces Personalizados</span>
             <h3 class="font-editorial text-2xl sm:text-3xl font-semibold text-tinta">
-              Generador de Enlace (?para=...&pases=...&sig=...)
+              Generador de Enlace (?para=...&amp;pases=...)
             </h3>
-            <p class="text-xs text-tintaSecundaria">
-              Primero agregá al invitado en la lista de abajo y luego generá su enlace firmado para que no puedan alterar nombre ni cupo.
-            </p>
           </div>
           <button
             type="button"
@@ -342,7 +339,7 @@
 
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-superficie rounded-2xl p-3.5 border border-azulOscuro/15">
           <code id="generatedLinkOutput" class="text-xs text-azulProfundo break-all select-all">
-            ./?para=Luc%C3%ADa+Fern%C3%A1ndez&pases=2&sig=...
+            ./?para=Luc%C3%ADa+Fern%C3%A1ndez&amp;pases=2
           </code>
           <div class="flex flex-wrap gap-2 shrink-0">
             <button
@@ -364,14 +361,14 @@
         <p id="generatedLinkFeedback" class="text-xs text-azulProfundo font-medium min-h-[1rem]"></p>
       </div>
 
-      <!-- 4. Tabla de invitados filtrable y buscable con edición, eliminación y total de personas -->
+      <!-- 4. Tabla de invitados filtrable y buscable con edición y eliminación -->
       <div class="space-y-4 pt-2 border-t border-papelSuave">
         <div>
           <h3 class="font-editorial text-2xl font-semibold text-tinta">
             Gestión de Invitados y Cupos
           </h3>
           <p class="text-xs text-tintaSecundaria">
-            Entradas deduplicadas automáticamente por nombre normalizado. Solo los invitados cargados aquí pueden confirmar como invitados oficiales.
+            Entradas deduplicadas automáticamente por nombre normalizado.
           </p>
         </div>
 
@@ -418,7 +415,7 @@
                 Todos (<span id="countBadgeAll">0</span>)
               </button>
               <button type="button" id="filterBtn-confirmed" onclick="setGuestFilter('confirmed')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-superficie border border-azulOscuro/20 text-tinta hover:bg-azulSuave/70 transition-colors cursor-pointer">
-                Confirmados (<span id="countBadgeConfirmed">0 · 0 pers.</span>)
+                Confirmados (<span id="countBadgeConfirmed">0</span>)
               </button>
               <button type="button" id="filterBtn-pending" onclick="setGuestFilter('pending')" class="px-3 py-1.5 rounded-full text-xs font-medium bg-superficie border border-azulOscuro/20 text-tinta hover:bg-azulSuave/70 transition-colors cursor-pointer">
                 Pendientes (<span id="countBadgePending">0</span>)
@@ -450,13 +447,6 @@
                 </tr>
               </thead>
               <tbody id="guestTableBody" class="divide-y divide-papelSuave"></tbody>
-              <tfoot id="guestTableFoot" class="bg-papel/75 border-t border-azulOscuro/15 text-xs font-medium text-tinta">
-                <tr>
-                  <td colspan="6" id="guestTableTotalSummary" class="py-3 px-4 text-right text-azulProfundo">
-                    Total personas confirmadas: 0
-                  </td>
-                </tr>
-              </tfoot>
             </table>
           </div>
         </div>
@@ -571,7 +561,7 @@
               Cambiar PIN de Anfitrión
             </h4>
             <p class="text-xs text-tintaSecundaria">
-              Actualiza la clave privada de acceso a este panel y la firma de los enlaces.
+              Actualiza la clave privada de acceso a este panel.
             </p>
             <div class="flex gap-2 pt-1">
               <input
@@ -688,7 +678,7 @@
     </div>
   </div>
 
-  <!-- Contenido principal de la invitación -->
+  <!-- Contenido principal de la invitación (solo lectura para invitados; sin edición de saludo, cupo, foto ni texto) -->
   <main id="inicio">
     <section class="max-w-4xl mx-auto px-4 sm:px-8 pt-10 pb-16 sm:pt-14 sm:pb-20 text-center animate-fadeUp">
       <div class="flex justify-center mb-3 animate-floatGentle" aria-hidden="true">
@@ -704,7 +694,7 @@
         ¡Nos Casamos!
       </p>
 
-      <!-- Saludo dinámico por URL / lista -->
+      <!-- Saludo dinámico de solo lectura por URL (?para= y ?pases=) -->
       <div class="mb-6">
         <div class="inline-block bg-superficie/95 border border-azulOscuro/20 rounded-3xl px-6 sm:px-10 py-4 shadow-2xs max-w-xl mx-auto">
           <span class="block text-[11px] uppercase tracking-[0.22em] text-azulOscuro font-medium">
@@ -720,10 +710,10 @@
       <!-- Monograma circular M & G + encabezado Miri & Gaby en Cormorant Garamond legible -->
       <div class="mt-2">
         <div class="inline-flex items-center justify-center w-14 h-14 rounded-full border border-azulOscuro/35 bg-superficie shadow-2xs mb-3">
-          <span class="font-editorial text-lg tracking-widest font-semibold text-azulProfundo">M & G</span>
+          <span class="font-editorial text-lg tracking-widest font-semibold text-azulProfundo">M &amp; G</span>
         </div>
         <div class="couple-title-legible text-6xl sm:text-7xl md:text-8xl text-azulProfundo px-2 py-1 select-none">
-          Miri <span class="text-azulOscuro font-normal mx-1">&</span> Gaby
+          Miri <span class="text-azulOscuro font-normal mx-1">&amp;</span> Gaby
         </div>
       </div>
 
@@ -784,7 +774,7 @@
             >
           </div>
           <figcaption class="mt-3.5 couple-title-legible text-2xl sm:text-3xl text-azulProfundo">
-            Miri & Gaby · 13.03.2027
+            Miri &amp; Gaby · 13.03.2027
           </figcaption>
         </figure>
       </div>
@@ -1044,7 +1034,7 @@
       </div>
     </section>
 
-    <!-- Formulario RSVP deduplicado, validado y acotado al cupo asignado -->
+    <!-- Formulario RSVP deduplicado y acotado al cupo asignado (sin itinerario ni menú dietético) -->
     <section id="confirmar" class="reveal-section max-w-3xl mx-auto px-4 sm:px-8 pt-6 pb-20">
       <div class="bg-superficie rounded-3xl p-6 sm:p-10 border border-azulOscuro/25 shadow-md">
         <div class="text-center mb-8">
@@ -1070,9 +1060,6 @@
               oninput="handleRsvpNameInput()"
               class="w-full rounded-2xl border border-azulOscuro/25 bg-papel px-4 py-3 text-sm text-tinta focus:outline-none focus:bg-superficie focus:border-azulOscuro transition-colors"
             >
-            <p id="rsvpNameLockNote" class="hidden mt-1.5 text-xs text-azulProfundo font-medium">
-              Nombre asignado en tu invitación (no editable).
-            </p>
           </div>
 
           <div id="rsvpQuotaNotice" class="hidden rounded-2xl bg-azulSuave border border-azulOscuro/25 px-4 py-3 text-xs sm:text-sm text-azulProfundo font-medium"></div>
@@ -1093,7 +1080,7 @@
                 >
                 <div>
                   <span class="block text-sm font-semibold text-tinta">Sí, asistiré</span>
-                  <span class="block text-[11px] text-tintaSecundaria">Acompaño a Miri & Gaby</span>
+                  <span class="block text-[11px] text-tintaSecundaria">Acompaño a Miri &amp; Gaby</span>
                 </div>
               </label>
 
@@ -1217,10 +1204,10 @@
 
   <footer class="border-t border-azulOscuro/15 bg-superficie/85 py-10 px-4 text-center">
     <div class="inline-flex items-center justify-center w-11 h-11 rounded-full border border-azulOscuro/35 bg-papel text-xs font-bold text-azulProfundo tracking-wider mb-2">
-      M & G
+      M &amp; G
     </div>
     <div class="couple-title-legible text-4xl sm:text-5xl text-azulProfundo">
-      Miri <span class="text-azulOscuro font-normal">&</span> Gaby
+      Miri <span class="text-azulOscuro font-normal">&amp;</span> Gaby
     </div>
     <p class="text-xs uppercase tracking-[0.22em] text-tintaSecundaria mt-2">
       Sábado 13 de Marzo de 2027 · GMT-3
@@ -1415,7 +1402,6 @@
     const FB_OPTED_OUT_KEY = 'boda_miri_gaby_2027_firebase_opt_out_v1';
     const DEFAULT_PASS_QUOTA = 2;
     const SAMPLE_TEST_GUEST = { name: 'Lucía Fernández', passes: 2 };
-    const INVITE_SIGN_SALT = 'miri-y-gaby-13-03-2027-secret-v1';
 
     const MIRI_Y_GABY_FIREBASE_CONFIG = {
       apiKey: "AIzaSyByHb3F0hW2ZGVPLvVTuvdjfK1sflgXuKQ",
@@ -1452,7 +1438,6 @@
     let currentGuestFilter = 'all';
     let urlGuestName = '';
     let urlAssignedPasses = null;
-    let urlSignatureValid = false;
     let hostPreviewGuestName = '';
     let hostPreviewPasses = null;
     let hostAuthenticated = false;
@@ -1472,21 +1457,6 @@
       return `${(h1 >>> 0).toString(36)}:${(h2 >>> 0).toString(36)}`;
     }
 
-    function computeInviteSignature(guestName, passesCount) {
-      const keyName = normalizeGuestKey(guestName);
-      const safePasses = Math.max(1, Math.min(20, parseInt(passesCount, 10) || DEFAULT_PASS_QUOTA));
-      const payload = `${keyName}|${safePasses}|${INVITE_SIGN_SALT}`;
-      let h1 = 0x9e3779b9;
-      let h2 = 0x85ebca6b;
-      for (let i = 0; i < payload.length; i++) {
-        const ch = payload.charCodeAt(i);
-        h1 ^= ch + (i * 17);
-        h1 = Math.imul(h1, 0x27d4eb2d);
-        h2 = Math.imul(h2 ^ ch, 0x165667b1) + (i * 31);
-      }
-      return `${(h1 >>> 0).toString(36)}${(h2 >>> 0).toString(36)}`;
-    }
-
     function ensurePinDigestInitialized() {
       if (!localStorage.getItem(PIN_STORAGE_KEY)) {
         localStorage.setItem(PIN_STORAGE_KEY, computePinDigest('1303'));
@@ -1504,11 +1474,11 @@
 
     function escapeHtml(value) {
       return String(value || '')
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"')
-        .replace(/'/g, ''');
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     function copyTextFallback(text, statusElementId, successLabel) {
@@ -1615,7 +1585,6 @@
       }
       refreshHostCounters();
       renderGuestTable();
-      reconcileDynamicGreetingAndQuota();
     }
 
     window.__onCloudEventUpdate = function(cloudData) {
@@ -1666,7 +1635,7 @@
     };
 
     /**
-     * Control de acceso al Modo Anfitriones mediante PIN.
+     * Control de acceso al Modo Anfitriones mediante PIN sin pistas ni valores expuestos.
      */
     function openHostPinGate() {
       const panel = document.getElementById('hostPanel');
@@ -1745,7 +1714,6 @@
       }
       localStorage.setItem(PIN_STORAGE_KEY, computePinDigest(nextPin));
       if (pinInput) pinInput.value = '';
-      updateGeneratedInvitePreview();
       if (statusEl) statusEl.textContent = 'PIN actualizado.';
     }
 
@@ -1786,19 +1754,12 @@
     }
 
     /**
-     * Validación de invitados cargados, firma del enlace y bloqueo de nombre en RSVP.
+     * Saludo ("¡Hola, [Nombre]!") y cupo por URL (?para= y ?pases=) en vista de solo lectura para invitados.
      */
-    function findRosterGuestByName(name) {
-      const key = normalizeGuestKey(name);
-      if (!key) return null;
-      return guests.find((g) => normalizeGuestKey(g.name) === key) || null;
-    }
-
     function readUrlSearchParams() {
       const params = new URLSearchParams(window.location.search);
       const rawPara = params.get('para');
       const rawPasses = params.get('pases');
-      const rawSig = (params.get('sig') || '').trim();
 
       if (rawPara && rawPara.trim()) {
         urlGuestName = rawPara.trim();
@@ -1809,28 +1770,16 @@
         if (linkNameInput) linkNameInput.value = SAMPLE_TEST_GUEST.name;
       }
 
-      let parsedPasses = null;
       if (rawPasses !== null) {
-        const num = parseInt(rawPasses, 10);
-        if (!isNaN(num) && num >= 1) {
-          parsedPasses = Math.min(20, num);
+        const parsedPasses = parseInt(rawPasses, 10);
+        if (!isNaN(parsedPasses) && parsedPasses >= 1) {
+          urlAssignedPasses = Math.min(20, parsedPasses);
+          const linkPassesInput = document.getElementById('linkGenPassesInput');
+          if (linkPassesInput) linkPassesInput.value = String(urlAssignedPasses);
         }
-      }
-
-      const linkPassesInput = document.getElementById('linkGenPassesInput');
-      if (parsedPasses !== null) {
-        urlAssignedPasses = parsedPasses;
-        if (linkPassesInput) linkPassesInput.value = String(parsedPasses);
-      } else if (linkPassesInput) {
-        linkPassesInput.value = String(SAMPLE_TEST_GUEST.passes);
-      }
-
-      if (urlGuestName) {
-        const candidatePasses = urlAssignedPasses || DEFAULT_PASS_QUOTA;
-        const expectedSig = computeInviteSignature(urlGuestName, candidatePasses);
-        urlSignatureValid = Boolean(rawSig && rawSig === expectedSig);
       } else {
-        urlSignatureValid = false;
+        const linkPassesInput = document.getElementById('linkGenPassesInput');
+        if (linkPassesInput) linkPassesInput.value = String(SAMPLE_TEST_GUEST.passes);
       }
 
       updateGeneratedInvitePreview();
@@ -1861,42 +1810,18 @@
 
     function resolveActivePassQuota(activeName) {
       if (hostAuthenticated && typeof hostPreviewPasses === 'number' && hostPreviewPasses >= 1) {
-        const rosterMatch = findRosterGuestByName(activeName);
-        return rosterMatch
-          ? Math.max(1, Math.min(20, Number(rosterMatch.assignedPasses) || DEFAULT_PASS_QUOTA))
-          : Math.min(20, hostPreviewPasses);
+        return Math.min(20, hostPreviewPasses);
       }
-
-      const rosterGuest = activeName ? findRosterGuestByName(activeName) : null;
-      if (rosterGuest) {
-        return Math.max(1, Math.min(20, Number(rosterGuest.assignedPasses) || DEFAULT_PASS_QUOTA));
-      }
-
-      if (urlSignatureValid && typeof urlAssignedPasses === 'number' && urlAssignedPasses >= 1) {
+      if (typeof urlAssignedPasses === 'number' && urlAssignedPasses >= 1) {
         return Math.min(20, urlAssignedPasses);
       }
-
+      if (activeName) {
+        const matched = guests.find((g) => normalizeGuestKey(g.name) === normalizeGuestKey(activeName));
+        if (matched && Number(matched.assignedPasses) >= 1) {
+          return Math.min(20, Number(matched.assignedPasses));
+        }
+      }
       return DEFAULT_PASS_QUOTA;
-    }
-
-    function setRsvpNameLockedState(isLocked) {
-      const rsvpNameInput = document.getElementById('rsvpNameField');
-      const lockNote = document.getElementById('rsvpNameLockNote');
-      if (!rsvpNameInput) return;
-
-      rsvpNameInput.readOnly = Boolean(isLocked);
-      if (isLocked) {
-        rsvpNameInput.classList.remove('bg-papel', 'focus:bg-superficie');
-        rsvpNameInput.classList.add('bg-azulSuave/60', 'text-azulProfundo', 'font-semibold', 'cursor-not-allowed');
-      } else {
-        rsvpNameInput.readOnly = false;
-        rsvpNameInput.classList.remove('bg-azulSuave/60', 'text-azulProfundo', 'font-semibold', 'cursor-not-allowed');
-        rsvpNameInput.classList.add('bg-papel', 'focus:bg-superficie');
-      }
-
-      if (lockNote) {
-        lockNote.classList.toggle('hidden', !isLocked);
-      }
     }
 
     function applyGreetingAndQuotaUI(activeName, quota) {
@@ -1906,16 +1831,14 @@
       const rsvpQuotaNotice = document.getElementById('rsvpQuotaNotice');
       const countSelect = document.getElementById('rsvpGuestCountSelect');
 
-      const hasExplicitInviteName = Boolean(activeName && activeName.trim());
-      const displayName = hasExplicitInviteName ? activeName.trim() : 'Queridos Invitados';
+      const displayName = activeName || 'Queridos Invitados';
       if (greetingEl) {
         greetingEl.textContent = `¡Hola, ${displayName}!`;
       }
 
-      if (rsvpNameInput && hasExplicitInviteName) {
-        rsvpNameInput.value = activeName.trim();
+      if (rsvpNameInput && activeName) {
+        rsvpNameInput.value = activeName;
       }
-      setRsvpNameLockedState(hasExplicitInviteName);
 
       const maxAllowed = Math.max(1, Math.min(20, Number(quota) || DEFAULT_PASS_QUOTA));
       if (countSelect) {
@@ -1935,7 +1858,7 @@
         quotaBanner.textContent = `Cupo: ${passLabel}`;
       }
       if (rsvpQuotaNotice) {
-        rsvpQuotaNotice.textContent = `Cupo disponible para esta invitación: hasta ${passLabel} (podés confirmar menos personas o indicar que no asistís, pero no superar tu cupo).`;
+        rsvpQuotaNotice.textContent = `Cupo disponible para esta invitación: hasta ${passLabel}.`;
         rsvpQuotaNotice.classList.remove('hidden');
       }
 
@@ -1949,15 +1872,13 @@
     }
 
     function handleRsvpNameInput() {
-      const rsvpNameInput = document.getElementById('rsvpNameField');
-      if (rsvpNameInput && rsvpNameInput.readOnly) return;
-
-      const rsvpNameVal = (rsvpNameInput?.value || '').trim();
-      const matched = rsvpNameVal ? findRosterGuestByName(rsvpNameVal) : null;
-      const quota = matched
-        ? Math.max(1, Math.min(20, Number(matched.assignedPasses) || DEFAULT_PASS_QUOTA))
-        : DEFAULT_PASS_QUOTA;
-
+      const rsvpNameVal = (document.getElementById('rsvpNameField')?.value || '').trim();
+      const matched = rsvpNameVal
+        ? guests.find((g) => normalizeGuestKey(g.name) === normalizeGuestKey(rsvpNameVal))
+        : null;
+      const quota = (hostAuthenticated && hostPreviewPasses)
+        || urlAssignedPasses
+        || (matched ? Math.min(20, Number(matched.assignedPasses) || DEFAULT_PASS_QUOTA) : DEFAULT_PASS_QUOTA);
       const countSelect = document.getElementById('rsvpGuestCountSelect');
       const rsvpQuotaNotice = document.getElementById('rsvpQuotaNotice');
 
@@ -1975,7 +1896,7 @@
       }
 
       if (rsvpQuotaNotice) {
-        rsvpQuotaNotice.textContent = `Cupo disponible: hasta ${maxAllowed === 1 ? '1 pase asignado' : `${maxAllowed} pases asignados`}.`;
+        rsvpQuotaNotice.textContent = `Cupo disponible para esta invitación: hasta ${maxAllowed === 1 ? '1 pase asignado' : `${maxAllowed} pases asignados`}.`;
         rsvpQuotaNotice.classList.remove('hidden');
       }
       toggleCompanionsField();
@@ -1983,18 +1904,13 @@
 
     function buildInviteUrlString(guestName, passesCount) {
       const basePath = window.location.pathname || './';
-      const cleanName = (guestName && guestName.trim()) ? guestName.trim() : SAMPLE_TEST_GUEST.name;
-      const rosterMatch = findRosterGuestByName(cleanName);
-      const rawPasses = parseInt(passesCount, 10);
-      const effectivePasses = rosterMatch
-        ? Math.max(1, Math.min(20, Number(rosterMatch.assignedPasses) || DEFAULT_PASS_QUOTA))
-        : ((!isNaN(rawPasses) && rawPasses >= 1) ? Math.min(20, rawPasses) : DEFAULT_PASS_QUOTA);
-
-      const sig = computeInviteSignature(cleanName, effectivePasses);
       const params = new URLSearchParams();
-      params.set('para', cleanName);
-      params.set('pases', String(effectivePasses));
-      params.set('sig', sig);
+      if (guestName && guestName.trim()) {
+        params.set('para', guestName.trim());
+      }
+      const p = parseInt(passesCount, 10);
+      const safePasses = (!isNaN(p) && p >= 1) ? Math.min(20, p) : DEFAULT_PASS_QUOTA;
+      params.set('pases', String(safePasses));
       return `${basePath}?${params.toString()}`;
     }
 
@@ -2019,11 +1935,7 @@
         isNaN(passesVal) ? SAMPLE_TEST_GUEST.passes : passesVal
       );
       const fullUrl = new URL(relUrl, window.location.href).href;
-      const inRoster = Boolean(findRosterGuestByName(nameVal || SAMPLE_TEST_GUEST.name));
-      const extraMsg = inRoster
-        ? ' (invitado encontrado en tu lista)'
-        : ' (recordá agregar este invitado en Gestión de Invitados antes de enviar)';
-      copyTextFallback(fullUrl, 'generatedLinkFeedback', `Enlace copiado${extraMsg}: ${fullUrl}`);
+      copyTextFallback(fullUrl, 'generatedLinkFeedback', `Enlace copiado: ${fullUrl}`);
     }
 
     function previewGeneratedInviteInPage() {
@@ -2256,7 +2168,7 @@
     }
 
     /**
-     * Confirmación RSVP deduplicada, validada contra invitados cargados y acotada al cupo asignado.
+     * Confirmación RSVP deduplicada y acotada al cupo asignado (sin itinerario ni menú dietético).
      */
     function toggleAttendanceFields() {
       const choice = document.querySelector('input[name="rsvpAttendance"]:checked')?.value || 'yes';
@@ -2280,11 +2192,6 @@
       const nameInput = document.getElementById('rsvpNameField');
       const nameVal = nameInput ? nameInput.value.trim() : '';
       const errEl = document.getElementById('rsvpErrorNotice');
-      const savedEl = document.getElementById('rsvpSavedNotice');
-      if (savedEl) {
-        savedEl.textContent = '';
-        savedEl.classList.add('hidden');
-      }
 
       if (!nameVal) {
         if (errEl) {
@@ -2295,22 +2202,16 @@
         return null;
       }
 
-      const matchedRoster = findRosterGuestByName(nameVal);
-      if (!matchedRoster) {
-        if (errEl) {
-          errEl.textContent = 'Este nombre no figura en la lista de invitados cargada. Verificá tu invitación personalizada o consultá con Miri & Gaby.';
-          errEl.classList.remove('hidden');
-        }
-        return null;
-      }
-
       if (errEl) {
         errEl.textContent = '';
         errEl.classList.add('hidden');
       }
 
       const choice = document.querySelector('input[name="rsvpAttendance"]:checked')?.value || 'yes';
-      const effectiveQuota = Math.max(1, Math.min(20, Number(matchedRoster.assignedPasses) || DEFAULT_PASS_QUOTA));
+      const matchedRoster = guests.find((g) => normalizeGuestKey(g.name) === normalizeGuestKey(nameVal));
+      const effectiveQuota = (hostAuthenticated && hostPreviewPasses)
+        || urlAssignedPasses
+        || (matchedRoster ? Math.min(20, Number(matchedRoster.assignedPasses) || DEFAULT_PASS_QUOTA) : DEFAULT_PASS_QUOTA);
 
       let attendeesCount = 0;
       let normalizedStatus = 'pending';
@@ -2321,7 +2222,7 @@
         statusLabel = 'Sí, asistiré';
         const selected = parseInt(document.getElementById('rsvpGuestCountSelect')?.value || '1', 10);
         attendeesCount = isNaN(selected) ? 1 : Math.max(1, selected);
-        if (attendeesCount > effectiveQuota) {
+        if (effectiveQuota && attendeesCount > effectiveQuota) {
           attendeesCount = effectiveQuota;
         }
       } else if (choice === 'no') {
@@ -2336,7 +2237,7 @@
 
       const lines = [
         'Boda de Miri & Gaby · Sábado 13 de Marzo de 2027 · GMT-3',
-        `Invitado: ${matchedRoster.name}`,
+        `Invitado: ${nameVal}`,
         `Asistencia: ${statusLabel}`,
         `Cupo asignado: ${effectiveQuota} ${effectiveQuota === 1 ? 'pase' : 'pases'}`
       ];
@@ -2350,8 +2251,8 @@
 
       return {
         record: {
-          ...matchedRoster,
-          name: matchedRoster.name,
+          id: matchedRoster ? matchedRoster.id : `guest_${normalizeGuestKey(nameVal).replace(/[^a-z0-9]/g, '_') || Date.now()}`,
+          name: nameVal,
           status: normalizedStatus,
           assignedPasses: effectiveQuota,
           attendees: attendeesCount,
@@ -2370,9 +2271,10 @@
 
       if (existingIndex >= 0) {
         const prev = guests[existingIndex];
-        const quotaLimit = Math.max(1, Number(prev.assignedPasses) || Number(newRecord.assignedPasses) || DEFAULT_PASS_QUOTA);
+        const quotaLimit = Number(newRecord.assignedPasses) || Number(prev.assignedPasses) || DEFAULT_PASS_QUOTA;
         finalRecord = {
           ...prev,
+          name: newRecord.name,
           status: newRecord.status,
           assignedPasses: quotaLimit,
           attendees: newRecord.status === 'confirmed' ? Math.min(Math.max(1, Number(newRecord.attendees) || 1), quotaLimit) : 0,
@@ -2446,7 +2348,7 @@
     }
 
     /**
-     * Contadores exactos, total de personas y sección "Quiénes Confirmaron" para Modo Anfitriones.
+     * Contadores exactos y sección "Quiénes Confirmaron" para Modo Anfitriones.
      */
     function computeGuestMetrics() {
       let confirmedGuests = 0;
@@ -2455,11 +2357,9 @@
       let pendingGroups = 0;
       let declinedGuests = 0;
       let declinedGroups = 0;
-      let totalAssignedPasses = 0;
 
       guests.forEach((g) => {
         const assigned = Math.max(1, Number(g.assignedPasses) || DEFAULT_PASS_QUOTA);
-        totalAssignedPasses += assigned;
         if (g.status === 'confirmed') {
           confirmedGroups += 1;
           confirmedGuests += Math.max(1, Number(g.attendees) || 1);
@@ -2479,7 +2379,6 @@
         pendingGroups,
         declinedGuests,
         declinedGroups,
-        totalAssignedPasses,
         totalRecords: guests.length
       };
     }
@@ -2596,14 +2495,9 @@
       setTxt('metricTotalEntries', m.totalRecords);
 
       setTxt('countBadgeAll', m.totalRecords);
-      setTxt('countBadgeConfirmed', `${m.confirmedGroups} · ${m.confirmedGuests} pers.`);
+      setTxt('countBadgeConfirmed', m.confirmedGroups);
       setTxt('countBadgePending', m.pendingGroups);
       setTxt('countBadgeDeclined', m.declinedGroups);
-
-      const footSummary = document.getElementById('guestTableTotalSummary');
-      if (footSummary) {
-        footSummary.textContent = `Total personas confirmadas: ${m.confirmedGuests} (${m.confirmedGroups} ${m.confirmedGroups === 1 ? 'entrada' : 'entradas'}) · Cupo total asignado: ${m.totalAssignedPasses} pases`;
-      }
 
       renderWhoConfirmedSection();
     }
@@ -2710,7 +2604,6 @@
       if (passesInput) passesInput.value = String(DEFAULT_PASS_QUOTA);
       refreshHostCounters();
       renderGuestTable();
-      updateGeneratedInvitePreview();
       reconcileDynamicGreetingAndQuota();
     }
 
@@ -2847,7 +2740,6 @@
       closeEditGuestModal();
       refreshHostCounters();
       renderGuestTable();
-      updateGeneratedInvitePreview();
       reconcileDynamicGreetingAndQuota();
     }
 
@@ -3016,3 +2908,5 @@
   </script>
 </body>
 </html>
+
+
