@@ -339,7 +339,7 @@
 
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-superficie rounded-2xl p-3.5 border border-azulOscuro/15">
           <code id="generatedLinkOutput" class="text-xs text-azulProfundo break-all select-all">
-            invitacion-boda.html?para=Luc%C3%ADa+Fern%C3%A1ndez&amp;pases=2
+            ./?para=Luc%C3%ADa+Fern%C3%A1ndez&amp;pases=2
           </code>
           <div class="flex flex-wrap gap-2 shrink-0">
             <button
@@ -1903,9 +1903,7 @@
     }
 
     function buildInviteUrlString(guestName, passesCount) {
-      const basePath = window.location.pathname && window.location.pathname.endsWith('.html')
-        ? window.location.pathname
-        : 'invitacion-boda.html';
+      const basePath = window.location.pathname || './';
       const params = new URLSearchParams();
       if (guestName && guestName.trim()) {
         params.set('para', guestName.trim());
