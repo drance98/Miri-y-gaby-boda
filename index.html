@@ -94,7 +94,7 @@
 </head>
 <body class="paper-grid antialiased selection:bg-azulSuave selection:text-azulProfundo">
 
-  <!-- Barra superior: monograma M & G, navegación y botón Modo Anfitriones (vista de solo lectura para invitados) -->
+  <!-- Barra superior: monograma M & G, navegación y botón Modo Anfitriones -->
   <header class="sticky top-0 z-40 w-full bg-papel/92 backdrop-blur-md border-b border-azulOscuro/15">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
       <a href="#inicio" class="flex items-center gap-2.5 text-tinta hover:opacity-90 transition-opacity">
@@ -127,7 +127,7 @@
     </div>
   </header>
 
-  <!-- Modal de PIN para Modo Anfitriones (sin pistas ni valores del PIN expuestos) -->
+  <!-- Modal de PIN para Modo Anfitriones -->
   <div id="hostPinModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-superficie rounded-3xl max-w-sm w-full p-6 sm:p-7 border border-azulOscuro/25 shadow-2xl space-y-4">
       <div class="text-center">
@@ -588,7 +588,7 @@
               Firebase (Auth + Firestore) · Respaldo localStorage
             </h4>
             <p class="text-xs text-tintaSecundaria">
-              Pega el JSON de Firebase para sincronizar en tiempo real; si queda vacío, se usa <code class="text-azulProfundo">localStorage</code> automáticamente.
+              Pega el JSON de Firebase para sincronizar en tiempo real; si queda vacío o se desactiva, se usa <code class="text-azulProfundo">localStorage</code> automáticamente.
             </p>
             <textarea
               id="cfgFirebaseJsonInput"
@@ -678,7 +678,7 @@
     </div>
   </div>
 
-  <!-- Contenido principal de la invitación (solo lectura para invitados; sin edición de saludo, cupo, foto ni texto) -->
+  <!-- Contenido principal de la invitación -->
   <main id="inicio">
     <section class="max-w-4xl mx-auto px-4 sm:px-8 pt-10 pb-16 sm:pt-14 sm:pb-20 text-center animate-fadeUp">
       <div class="flex justify-center mb-3 animate-floatGentle" aria-hidden="true">
@@ -694,7 +694,7 @@
         ¡Nos Casamos!
       </p>
 
-      <!-- Saludo dinámico de solo lectura por URL (?para= y ?pases=) -->
+      <!-- Saludo dinámico por URL (?para= y ?pases=) -->
       <div class="mb-6">
         <div class="inline-block bg-superficie/95 border border-azulOscuro/20 rounded-3xl px-6 sm:px-10 py-4 shadow-2xs max-w-xl mx-auto">
           <span class="block text-[11px] uppercase tracking-[0.22em] text-azulOscuro font-medium">
@@ -1034,7 +1034,7 @@
       </div>
     </section>
 
-    <!-- Formulario RSVP deduplicado y acotado al cupo asignado (sin itinerario ni menú dietético) -->
+    <!-- Formulario RSVP deduplicado y acotado al cupo asignado -->
     <section id="confirmar" class="reveal-section max-w-3xl mx-auto px-4 sm:px-8 pt-6 pb-20">
       <div class="bg-superficie rounded-3xl p-6 sm:p-10 border border-azulOscuro/25 shadow-md">
         <div class="text-center mb-8">
@@ -1280,19 +1280,33 @@
     let unsubEventDoc = null;
     let unsubGuestsCol = null;
 
+    function safeReadStorage(key) {
+      try {
+        return window.localStorage ? window.localStorage.getItem(key) : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function safeWriteStorage(key, value) {
+      try {
+        if (window.localStorage) {
+          window.localStorage.setItem(key, value);
+        }
+      } catch (_) {}
+    }
+
     async function initFirebaseSync() {
-      const optedOut = localStorage.getItem(FB_OPTED_OUT_KEY) === '1';
-      let rawJson = localStorage.getItem(FB_STORAGE_KEY);
+      const optedOut = safeReadStorage(FB_OPTED_OUT_KEY) === '1';
+      let rawJson = safeReadStorage(FB_STORAGE_KEY);
 
       if (!optedOut && (!rawJson || !rawJson.trim()) && window.__DEFAULT_FIREBASE_CONFIG__) {
         rawJson = JSON.stringify(window.__DEFAULT_FIREBASE_CONFIG__, null, 2);
-        try {
-          localStorage.setItem(FB_STORAGE_KEY, rawJson);
-          const fbInput = document.getElementById('cfgFirebaseJsonInput');
-          if (fbInput && !fbInput.value.trim()) {
-            fbInput.value = rawJson;
-          }
-        } catch (_) {}
+        safeWriteStorage(FB_STORAGE_KEY, rawJson);
+        const fbInput = document.getElementById('cfgFirebaseJsonInput');
+        if (fbInput && !fbInput.value.trim()) {
+          fbInput.value = rawJson;
+        }
       }
 
       if (!rawJson || !rawJson.trim()) {
@@ -1335,8 +1349,12 @@
           const eventDocRef = doc(db, 'artifacts', scopeId, 'public', 'data', 'wedding_event', 'miri_gaby_2027');
           const guestsColRef = collection(db, 'artifacts', scopeId, 'public', 'data', 'wedding_guests');
 
-          if (typeof unsubEventDoc === 'function') unsubEventDoc();
-          if (typeof unsubGuestsCol === 'function') unsubGuestsCol();
+          if (typeof unsubEventDoc === 'function') {
+            try { unsubEventDoc(); } catch (_) {}
+          }
+          if (typeof unsubGuestsCol === 'function') {
+            try { unsubGuestsCol(); } catch (_) {}
+          }
 
           unsubEventDoc = onSnapshot(
             eventDocRef,
@@ -1346,8 +1364,8 @@
               }
             },
             (err) => {
-              console.error('Error escuchando evento en Firestore:', err);
-              window.__setFirebaseSyncStatus?.(`Error en Firestore: ${err.message}`);
+              console.warn('Aviso escuchando evento en Firestore:', err?.message || err);
+              window.__setFirebaseSyncStatus?.(`Respaldo local activo (${err?.message || 'sin permiso en nube'}).`);
             }
           );
 
@@ -1362,8 +1380,8 @@
               window.__onCloudGuestsUpdate?.(cloudGuests);
             },
             (err) => {
-              console.error('Error escuchando invitados en Firestore:', err);
-              window.__setFirebaseSyncStatus?.(`Error en Firestore: ${err.message}`);
+              console.warn('Aviso escuchando invitados en Firestore:', err?.message || err);
+              window.__setFirebaseSyncStatus?.(`Respaldo local activo (${err?.message || 'sin permiso en nube'}).`);
             }
           );
 
@@ -1381,9 +1399,9 @@
           };
         });
       } catch (err) {
-        console.error('Fallo al inicializar Firebase:', err);
+        console.warn('Respaldo localStorage activo:', err?.message || err);
         window.__setStorageModeBadge?.('Almacenamiento: localStorage');
-        window.__setFirebaseSyncStatus?.(`Respaldo en localStorage (${err.message}).`);
+        window.__setFirebaseSyncStatus?.(`Respaldo en localStorage (${err?.message || 'modo local'}).`);
       }
     }
 
@@ -1433,6 +1451,35 @@
       partyUrl: ''
     };
 
+    const memoryFallbackStore = new Map();
+
+    function safeStorageGet(key) {
+      try {
+        if (window.localStorage) {
+          return window.localStorage.getItem(key);
+        }
+      } catch (_) {}
+      return memoryFallbackStore.has(key) ? memoryFallbackStore.get(key) : null;
+    }
+
+    function safeStorageSet(key, value) {
+      memoryFallbackStore.set(key, String(value));
+      try {
+        if (window.localStorage) {
+          window.localStorage.setItem(key, String(value));
+        }
+      } catch (_) {}
+    }
+
+    function safeStorageRemove(key) {
+      memoryFallbackStore.delete(key);
+      try {
+        if (window.localStorage) {
+          window.localStorage.removeItem(key);
+        }
+      } catch (_) {}
+    }
+
     let eventConfig = { ...DEFAULT_EVENT };
     let guests = [];
     let currentGuestFilter = 'all';
@@ -1458,8 +1505,8 @@
     }
 
     function ensurePinDigestInitialized() {
-      if (!localStorage.getItem(PIN_STORAGE_KEY)) {
-        localStorage.setItem(PIN_STORAGE_KEY, computePinDigest('1303'));
+      if (!safeStorageGet(PIN_STORAGE_KEY)) {
+        safeStorageSet(PIN_STORAGE_KEY, computePinDigest('1303'));
       }
     }
 
@@ -1498,7 +1545,7 @@
           statusEl.textContent = copied ? (successLabel || 'Copiado al portapapeles.') : 'No se pudo copiar automáticamente.';
         }
       } catch (err) {
-        console.error('Error al copiar:', err);
+        console.warn('Aviso al copiar:', err?.message || err);
         if (statusEl) {
           statusEl.textContent = 'No se pudo copiar automáticamente.';
         }
@@ -1508,17 +1555,17 @@
     function loadInitialStorage() {
       ensurePinDigestInitialized();
       try {
-        const rawEvt = localStorage.getItem(EVENT_STORAGE_KEY);
+        const rawEvt = safeStorageGet(EVENT_STORAGE_KEY);
         if (rawEvt) {
           eventConfig = { ...DEFAULT_EVENT, ...JSON.parse(rawEvt) };
         }
       } catch (err) {
-        console.error('Error cargando configuración:', err);
+        console.warn('Aviso cargando configuración:', err?.message || err);
         eventConfig = { ...DEFAULT_EVENT };
       }
 
       try {
-        const rawGuests = localStorage.getItem(GUESTS_STORAGE_KEY);
+        const rawGuests = safeStorageGet(GUESTS_STORAGE_KEY);
         if (rawGuests) {
           const parsed = JSON.parse(rawGuests);
           if (Array.isArray(parsed)) {
@@ -1526,17 +1573,15 @@
           }
         }
       } catch (err) {
-        console.error('Error cargando invitados:', err);
+        console.warn('Aviso cargando invitados:', err?.message || err);
         guests = [];
       }
 
-      const optedOut = localStorage.getItem(FB_OPTED_OUT_KEY) === '1';
-      let savedFb = localStorage.getItem(FB_STORAGE_KEY);
+      const optedOut = safeStorageGet(FB_OPTED_OUT_KEY) === '1';
+      let savedFb = safeStorageGet(FB_STORAGE_KEY);
       if (!optedOut && (!savedFb || !savedFb.trim())) {
         savedFb = JSON.stringify(MIRI_Y_GABY_FIREBASE_CONFIG, null, 2);
-        try {
-          localStorage.setItem(FB_STORAGE_KEY, savedFb);
-        } catch (_) {}
+        safeStorageSet(FB_STORAGE_KEY, savedFb);
       }
 
       const fbInput = document.getElementById('cfgFirebaseJsonInput');
@@ -1546,31 +1591,23 @@
     }
 
     function saveEventLocal() {
-      try {
-        localStorage.setItem(EVENT_STORAGE_KEY, JSON.stringify(eventConfig));
-      } catch (err) {
-        console.error('Error guardando configuración local:', err);
-      }
+      safeStorageSet(EVENT_STORAGE_KEY, JSON.stringify(eventConfig));
       if (typeof window.__cloudPersistEvent === 'function') {
         window.__cloudPersistEvent({ ...eventConfig, updatedAt: Date.now() }).catch((err) => {
-          console.error('Error sincronizando evento en Firestore:', err);
+          console.warn('Aviso sincronizando evento en nube:', err?.message || err);
         });
       }
     }
 
     function saveGuestsLocal() {
-      try {
-        localStorage.setItem(GUESTS_STORAGE_KEY, JSON.stringify(guests));
-      } catch (err) {
-        console.error('Error guardando invitados en localStorage:', err);
-      }
+      safeStorageSet(GUESTS_STORAGE_KEY, JSON.stringify(guests));
     }
 
     function persistSingleGuest(guestRecord) {
       saveGuestsLocal();
       if (typeof window.__cloudPersistGuest === 'function') {
         window.__cloudPersistGuest(guestRecord).catch((err) => {
-          console.error('Error guardando invitado en Firestore:', err);
+          console.warn('Aviso guardando invitado en nube:', err?.message || err);
         });
       }
     }
@@ -1580,7 +1617,7 @@
       saveGuestsLocal();
       if (typeof window.__cloudRemoveGuest === 'function') {
         window.__cloudRemoveGuest(guestId).catch((err) => {
-          console.error('Error eliminando invitado en Firestore:', err);
+          console.warn('Aviso eliminando invitado en nube:', err?.message || err);
         });
       }
       refreshHostCounters();
@@ -1590,9 +1627,7 @@
     window.__onCloudEventUpdate = function(cloudData) {
       if (!cloudData || typeof cloudData !== 'object') return;
       eventConfig = { ...DEFAULT_EVENT, ...cloudData };
-      try {
-        localStorage.setItem(EVENT_STORAGE_KEY, JSON.stringify(eventConfig));
-      } catch (_) {}
+      safeStorageSet(EVENT_STORAGE_KEY, JSON.stringify(eventConfig));
       fillHostConfigInputs();
       renderWeddingPage();
     };
@@ -1635,7 +1670,7 @@
     };
 
     /**
-     * Control de acceso al Modo Anfitriones mediante PIN sin pistas ni valores expuestos.
+     * Control de acceso al Modo Anfitriones mediante PIN.
      */
     function openHostPinGate() {
       const panel = document.getElementById('hostPanel');
@@ -1672,7 +1707,7 @@
       const input = document.getElementById('hostPinGateInput');
       const errEl = document.getElementById('hostPinGateError');
       const enteredDigest = computePinDigest(input ? input.value : '');
-      const storedDigest = localStorage.getItem(PIN_STORAGE_KEY);
+      const storedDigest = safeStorageGet(PIN_STORAGE_KEY);
 
       if (enteredDigest && enteredDigest === storedDigest) {
         hostAuthenticated = true;
@@ -1712,7 +1747,7 @@
         if (statusEl) statusEl.textContent = 'Ingresa un nuevo PIN.';
         return;
       }
-      localStorage.setItem(PIN_STORAGE_KEY, computePinDigest(nextPin));
+      safeStorageSet(PIN_STORAGE_KEY, computePinDigest(nextPin));
       if (pinInput) pinInput.value = '';
       if (statusEl) statusEl.textContent = 'PIN actualizado.';
     }
@@ -1731,8 +1766,8 @@
           if (statusEl) statusEl.textContent = 'El JSON debe incluir apiKey y projectId.';
           return;
         }
-        localStorage.removeItem(FB_OPTED_OUT_KEY);
-        localStorage.setItem(FB_STORAGE_KEY, JSON.stringify(parsed, null, 2));
+        safeStorageRemove(FB_OPTED_OUT_KEY);
+        safeStorageSet(FB_STORAGE_KEY, JSON.stringify(parsed, null, 2));
         if (typeof window.__reloadFirebaseSync === 'function') {
           window.__reloadFirebaseSync();
         }
@@ -1742,8 +1777,8 @@
     }
 
     function clearFirebaseJsonConfig() {
-      localStorage.setItem(FB_OPTED_OUT_KEY, '1');
-      localStorage.removeItem(FB_STORAGE_KEY);
+      safeStorageSet(FB_OPTED_OUT_KEY, '1');
+      safeStorageRemove(FB_STORAGE_KEY);
       const textarea = document.getElementById('cfgFirebaseJsonInput');
       if (textarea) textarea.value = '';
       window.__cloudPersistEvent = null;
@@ -1754,10 +1789,15 @@
     }
 
     /**
-     * Saludo ("¡Hola, [Nombre]!") y cupo por URL (?para= y ?pases=) en vista de solo lectura para invitados.
+     * Saludo ("¡Hola, [Nombre]!") y cupo por URL (?para= y ?pases=).
      */
     function readUrlSearchParams() {
-      const params = new URLSearchParams(window.location.search);
+      let params;
+      try {
+        params = new URLSearchParams(window.location.search || '');
+      } catch (_) {
+        params = new URLSearchParams();
+      }
       const rawPara = params.get('para');
       const rawPasses = params.get('pases');
 
@@ -1903,9 +1943,8 @@
     }
 
     function buildInviteUrlString(guestName, passesCount) {
-      const basePath = window.location.pathname && window.location.pathname.endsWith('.html')
-        ? window.location.pathname
-        : 'invitacion-boda.html';
+      const pathname = window.location.pathname || '';
+      const basePath = pathname.endsWith('.html') ? pathname : 'invitacion-boda.html';
       const params = new URLSearchParams();
       if (guestName && guestName.trim()) {
         params.set('para', guestName.trim());
@@ -1936,8 +1975,13 @@
         nameVal || SAMPLE_TEST_GUEST.name,
         isNaN(passesVal) ? SAMPLE_TEST_GUEST.passes : passesVal
       );
-      const fullUrl = new URL(relUrl, window.location.href).href;
-      copyTextFallback(fullUrl, 'generatedLinkFeedback', `Enlace copiado: ${fullUrl}`);
+      let finalUrl = relUrl;
+      try {
+        if (window.location.href && window.location.href.startsWith('http')) {
+          finalUrl = new URL(relUrl, window.location.href).href;
+        }
+      } catch (_) {}
+      copyTextFallback(finalUrl, 'generatedLinkFeedback', `Enlace copiado: ${finalUrl}`);
     }
 
     function previewGeneratedInviteInPage() {
@@ -1999,7 +2043,7 @@
         renderWeddingPage();
         if (statusEl) statusEl.textContent = 'Foto comprimida y guardada.';
       } catch (err) {
-        console.error(err);
+        console.warn('Aviso al procesar imagen:', err?.message || err);
         if (statusEl) statusEl.textContent = `Error al procesar imagen: ${err.message}`;
       }
     }
@@ -2168,7 +2212,7 @@
     }
 
     /**
-     * Confirmación RSVP deduplicada y acotada al cupo asignado (sin itinerario ni menú dietético).
+     * Confirmación RSVP deduplicada y acotada al cupo asignado.
      */
     function toggleAttendanceFields() {
       const choice = document.querySelector('input[name="rsvpAttendance"]:checked')?.value || 'yes';
@@ -2835,11 +2879,11 @@
         bodyEl.style.paddingBottom = '';
       }
 
-      const optedOut = localStorage.getItem(FB_OPTED_OUT_KEY) === '1';
+      const optedOut = safeStorageGet(FB_OPTED_OUT_KEY) === '1';
       let cfgToEmbed = MIRI_Y_GABY_FIREBASE_CONFIG;
       if (!optedOut) {
         try {
-          const raw = localStorage.getItem(FB_STORAGE_KEY);
+          const raw = safeStorageGet(FB_STORAGE_KEY);
           if (raw && raw.trim()) {
             const parsed = JSON.parse(raw);
             if (parsed && parsed.apiKey && parsed.projectId) {
@@ -2858,8 +2902,8 @@
         `const MIRI_Y_GABY_FIREBASE_CONFIG = ${serializedCfg};`
       );
       htmlOut = htmlOut.replace(
-        /const optedOut = localStorage\.getItem\(FB_OPTED_OUT_KEY\) === '1';/,
-        `const optedOut = ${serializedOptOut} || localStorage.getItem(FB_OPTED_OUT_KEY) === '1';`
+        /const optedOut = safeReadStorage\(FB_OPTED_OUT_KEY\) === '1';/,
+        `const optedOut = ${serializedOptOut} || safeReadStorage(FB_OPTED_OUT_KEY) === '1';`
       );
       return htmlOut;
     }
@@ -2887,7 +2931,7 @@
         URL.revokeObjectURL(url);
         if (statusEl) statusEl.textContent = 'Descargado index.html listo para GitHub Pages.';
       } catch (err) {
-        console.error('Error al descargar index.html:', err);
+        console.warn('Aviso al descargar index.html:', err?.message || err);
         if (statusEl) statusEl.textContent = 'No se pudo iniciar la descarga.';
       }
     }
