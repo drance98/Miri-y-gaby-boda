@@ -94,10 +94,13 @@
 </head>
 <body class="paper-grid antialiased selection:bg-azulSuave selection:text-azulProfundo">
 
-  <!-- Barra superior: monograma M & G, navegación y botón Modo Anfitriones -->
+  <!-- Reproductor de audio de fondo apuntando a ./cancion.mp3 en bucle -->
+  <audio id="weddingMusic" src="./cancion.mp3" loop preload="metadata"></audio>
+
+  <!-- Barra superior: monograma M & G, navegación, control de música y botón Modo Anfitriones -->
   <header class="sticky top-0 z-40 w-full bg-papel/92 backdrop-blur-md border-b border-azulOscuro/15">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-      <a href="#inicio" class="flex items-center gap-2.5 text-tinta hover:opacity-90 transition-opacity">
+      <a href="#inicio" class="flex items-center gap-2.5 text-tinta hover:opacity-90 transition-opacity shrink-0">
         <span
           class="inline-flex items-center justify-center w-9 h-9 rounded-full border border-azulOscuro/35 bg-superficie text-xs font-bold text-azulProfundo tracking-wider shadow-2xs"
         >
@@ -114,16 +117,30 @@
         <a href="#confirmar" class="hover:text-azulProfundo transition-colors">Confirmar</a>
       </nav>
 
-      <button
-        type="button"
-        onclick="openHostPinGate()"
-        class="px-3.5 py-2 rounded-full text-xs font-medium tracking-wide border border-azulOscuro/30 bg-superficie hover:bg-azulSuave text-azulProfundo transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
-      >
-        <svg class="w-3.5 h-3.5 text-azulOscuro" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-        </svg>
-        <span>Modo Anfitriones</span>
-      </button>
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="musicToggleBtn"
+          type="button"
+          onclick="toggleWeddingMusic()"
+          aria-pressed="false"
+          title="Reproducir o pausar música de la invitación"
+          class="px-3.5 py-2 rounded-full text-xs font-medium tracking-wide border border-azulOscuro/30 bg-superficie hover:bg-azulSuave text-azulProfundo transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
+        >
+          <span id="musicBtnIcon" aria-hidden="true">♪</span>
+          <span id="musicBtnLabel">Música</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="openHostPinGate()"
+          class="px-3.5 py-2 rounded-full text-xs font-medium tracking-wide border border-azulOscuro/30 bg-superficie hover:bg-azulSuave text-azulProfundo transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5 text-azulOscuro" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <span>Modo Anfitriones</span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -339,7 +356,7 @@
 
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-superficie rounded-2xl p-3.5 border border-azulOscuro/15">
           <code id="generatedLinkOutput" class="text-xs text-azulProfundo break-all select-all">
-            invitacion-boda.html?para=Luc%C3%ADa+Fern%C3%A1ndez&amp;pases=2&amp;sig=demo
+            index.html?para=Luc%C3%ADa+Fern%C3%A1ndez&amp;pases=2&amp;sig=demo
           </code>
           <div class="flex flex-wrap gap-2 shrink-0">
             <button
@@ -1489,7 +1506,7 @@
     let urlAssignedPasses = null;
     let urlSignature = '';
     let inviteValidationState = {
-      mode: 'missing', // 'valid_url' | 'valid_roster' | 'valid_host_preview' | 'missing' | 'tampered'
+      mode: 'missing',
       validName: '',
       validPasses: DEFAULT_PASS_QUOTA,
       reason: ''
@@ -1498,6 +1515,79 @@
     let hostPreviewPasses = null;
     let hostAuthenticated = false;
     let lastRsvpSummaryText = '';
+
+    /**
+     * Sincroniza el estado visual del botón de música según el elemento #weddingMusic.
+     */
+    function syncMusicButtonUI() {
+      const audio = document.getElementById('weddingMusic');
+      const btn = document.getElementById('musicToggleBtn');
+      const icon = document.getElementById('musicBtnIcon');
+      const label = document.getElementById('musicBtnLabel');
+      const isPlaying = Boolean(audio && !audio.paused && !audio.ended);
+
+      if (btn) {
+        btn.setAttribute('aria-pressed', isPlaying ? 'true' : 'false');
+        btn.classList.toggle('bg-azulOscuro', isPlaying);
+        btn.classList.toggle('text-white', isPlaying);
+        btn.classList.toggle('bg-superficie', !isPlaying);
+        btn.classList.toggle('text-azulProfundo', !isPlaying);
+      }
+      if (icon) {
+        icon.textContent = isPlaying ? '❚❚' : '♪';
+      }
+      if (label) {
+        label.textContent = isPlaying ? 'Pausar' : 'Música';
+      }
+    }
+
+    /**
+     * Alterna entre reproducir y pausar el audio ./cancion.mp3 con manejo seguro de errores.
+     */
+    function toggleWeddingMusic() {
+      const audio = document.getElementById('weddingMusic');
+      const label = document.getElementById('musicBtnLabel');
+      if (!audio) return;
+
+      try {
+        if (audio.paused) {
+          const playPromise = audio.play();
+          if (playPromise && typeof playPromise.then === 'function') {
+            playPromise
+              .then(() => {
+                syncMusicButtonUI();
+              })
+              .catch(() => {
+                if (label) label.textContent = 'Música';
+                syncMusicButtonUI();
+              });
+          } else {
+            syncMusicButtonUI();
+          }
+        } else {
+          audio.pause();
+          syncMusicButtonUI();
+        }
+      } catch (_) {
+        syncMusicButtonUI();
+      }
+    }
+
+    function bindWeddingMusicEvents() {
+      const audio = document.getElementById('weddingMusic');
+      if (!audio) return;
+      audio.volume = 0.65;
+      audio.addEventListener('play', syncMusicButtonUI);
+      audio.addEventListener('pause', syncMusicButtonUI);
+      audio.addEventListener('ended', syncMusicButtonUI);
+      audio.addEventListener('error', () => {
+        const label = document.getElementById('musicBtnLabel');
+        if (label && audio.paused) {
+          label.textContent = 'Música';
+        }
+      });
+      syncMusicButtonUI();
+    }
 
     function normalizeGuestKey(name) {
       return String(name || '')
@@ -1863,13 +1953,6 @@
       }
     }
 
-    /**
-     * Evalúa el estado de invitación:
-     * 1) Previsualización activa desde Modo Anfitriones
-     * 2) Enlace firmado válido (?para=...&pases=...&sig=...)
-     * 3) Invitado registrado en la lista (roster) con ?para=... y ?pases=... coincidente (o por defecto)
-     * 4) Sin enlace o parámetro alterado fuera de invitados registrados
-     */
     function evaluateInviteLinkStatus() {
       if (hostAuthenticated && hostPreviewGuestName && hostPreviewGuestName.trim()) {
         const previewPasses = (typeof hostPreviewPasses === 'number' && hostPreviewPasses >= 1)
@@ -3034,6 +3117,7 @@
 
     // Exponer explícitamente todas las funciones de control en window para compatibilidad global
     Object.assign(window, {
+      toggleWeddingMusic,
       openHostPinGate,
       closeHostPinGate,
       submitHostPinGate,
@@ -3079,6 +3163,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       try {
+        bindWeddingMusicEvents();
         loadInitialStorage();
         readUrlSearchParams();
         fillHostConfigInputs();
