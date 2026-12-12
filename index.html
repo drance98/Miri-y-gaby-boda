@@ -671,6 +671,45 @@
     </div>
   </div>
 
+  <!-- Modal de confirmación personalizada para eliminar invitado e invalidar su enlace -->
+  <div id="deleteGuestModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-superficie rounded-3xl max-w-sm w-full p-6 border border-azulOscuro/25 shadow-2xl space-y-4">
+      <div class="text-center">
+        <div class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-rose-100 text-rose-800 mb-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+          </svg>
+        </div>
+        <span class="block text-[10px] uppercase tracking-[0.22em] text-rose-800 font-semibold">Confirmar eliminación</span>
+        <h3 class="font-editorial text-2xl font-semibold text-tinta mt-0.5">
+          Eliminar invitado
+        </h3>
+        <p class="text-xs text-tintaSecundaria mt-1.5 leading-relaxed">
+          ¿Querés eliminar a <strong id="deleteModalGuestName" class="text-tinta">este invitado</strong> de la lista? Su enlace de invitación quedará invalidado hasta que lo vuelvas a generar.
+        </p>
+      </div>
+
+      <input type="hidden" id="deleteModalGuestId">
+
+      <div class="flex gap-2 pt-1">
+        <button
+          type="button"
+          onclick="closeDeleteGuestModal()"
+          class="flex-1 py-2.5 px-4 rounded-xl bg-papel hover:bg-papelSuave text-xs font-medium text-tintaSecundaria cursor-pointer"
+        >
+          Cancelar
+        </button>
+        <button
+          type="button"
+          onclick="confirmDeleteGuestModal()"
+          class="flex-1 py-2.5 px-4 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold cursor-pointer"
+        >
+          Sí, eliminar
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Contenido principal de la invitación -->
   <main id="inicio">
     <section class="max-w-4xl mx-auto px-4 sm:px-8 pt-10 pb-16 sm:pt-14 sm:pb-20 text-center animate-fadeUp">
@@ -1689,6 +1728,33 @@
       }
     }
 
+    // Abre el modal de confirmación antes de eliminar un invitado e invalidar su enlace
+    function openDeleteGuestModal(guestId) {
+      if (!hostAuthenticated) return;
+      const target = guests.find((g) => g.id === guestId);
+      if (!target) return;
+
+      const idInput = document.getElementById('deleteModalGuestId');
+      const nameEl = document.getElementById('deleteModalGuestName');
+      if (idInput) idInput.value = target.id;
+      if (nameEl) nameEl.textContent = target.name || 'este invitado';
+      document.getElementById('deleteGuestModal')?.classList.remove('hidden');
+    }
+
+    function closeDeleteGuestModal() {
+      const idInput = document.getElementById('deleteModalGuestId');
+      if (idInput) idInput.value = '';
+      document.getElementById('deleteGuestModal')?.classList.add('hidden');
+    }
+
+    function confirmDeleteGuestModal() {
+      if (!hostAuthenticated) return;
+      const guestId = document.getElementById('deleteModalGuestId')?.value || '';
+      closeDeleteGuestModal();
+      if (!guestId) return;
+      removeGuestRecord(guestId);
+    }
+
     function removeGuestRecord(guestId) {
       if (!hostAuthenticated) return;
       const target = guests.find((g) => g.id === guestId);
@@ -1766,6 +1832,8 @@
       hostAuthenticated = false;
       hostPreviewGuestName = '';
       hostPreviewPasses = null;
+      closeDeleteGuestModal();
+      closeEditGuestModal();
       document.getElementById('hostPanel')?.classList.add('hidden');
       reconcileDynamicGreetingAndQuota();
     }
@@ -2918,7 +2986,7 @@
               </button>
               <button
                 type="button"
-                onclick="removeGuestRecord('${escapeHtml(g.id)}')"
+                onclick="openDeleteGuestModal('${escapeHtml(g.id)}')"
                 class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-[11px] font-medium text-rose-800 cursor-pointer"
               >
                 Eliminar
@@ -3103,6 +3171,9 @@
       openEditGuestModal,
       closeEditGuestModal,
       saveEditGuestModal,
+      openDeleteGuestModal,
+      closeDeleteGuestModal,
+      confirmDeleteGuestModal,
       removeGuestRecord,
       downloadCalendarIcs
     });
