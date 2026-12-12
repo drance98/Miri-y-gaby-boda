@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
-<head
+<head>
   <!-- Configuración de vista adaptativa y codificación UTF-8 -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -305,14 +305,17 @@
         <div id="whoConfirmedCardsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </div>
 
-      <!-- 3. Generador de enlaces (?para=...&pases=...&sig=...) con ejemplo de prueba listo -->
+      <!-- 3. Generador de enlaces unificado: crea, copia y registra en Pendientes -->
       <div class="rounded-3xl bg-papel/85 border border-azulOscuro/20 p-5 sm:p-6 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <span class="text-[11px] uppercase tracking-[0.2em] text-azulOscuro font-semibold">Enlaces Personalizados</span>
             <h3 class="font-editorial text-2xl sm:text-3xl font-semibold text-tinta">
-              Generador de Enlace (?para=...&amp;pases=...&amp;sig=...)
+              Generar Enlace y Agregar a Pendientes
             </h3>
+            <p class="text-xs text-tintaSecundaria mt-0.5">
+              Escribí el invitado y sus pases: se genera y copia el enlace firmado (<code class="text-azulProfundo">?para=...&amp;pases=...&amp;sig=...</code>) y queda anotado automáticamente en <strong>Pendientes</strong>.
+            </p>
           </div>
           <button
             type="button"
@@ -324,7 +327,7 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-          <div class="sm:col-span-7">
+          <div class="sm:col-span-5">
             <label for="linkGenNameInput" class="block text-xs font-medium text-tintaSecundaria mb-1">
               Nombre del invitado o familia (?para=)
             </label>
@@ -337,7 +340,7 @@
             >
           </div>
 
-          <div class="sm:col-span-5">
+          <div class="sm:col-span-3">
             <label for="linkGenPassesInput" class="block text-xs font-medium text-tintaSecundaria mb-1">
               Pases asignados (?pases=)
             </label>
@@ -350,6 +353,16 @@
               oninput="updateGeneratedInvitePreview()"
               class="w-full rounded-xl border border-azulOscuro/25 bg-superficie px-3.5 py-2.5 text-sm text-tinta focus:outline-none focus:border-azulOscuro"
             >
+          </div>
+
+          <div class="sm:col-span-4 flex items-end">
+            <button
+              type="button"
+              onclick="generateLinkAndAddPending()"
+              class="w-full py-2.5 px-4 rounded-xl bg-azulOscuro hover:bg-azulProfundo text-white text-xs font-semibold transition-colors cursor-pointer shadow-2xs"
+            >
+              Generar enlace y agregar a Pendientes
+            </button>
           </div>
         </div>
 
@@ -368,60 +381,24 @@
             <button
               type="button"
               onclick="copyGeneratedInviteLink()"
-              class="px-4 py-2 rounded-xl bg-azulOscuro hover:bg-azulProfundo text-white text-xs font-medium transition-colors cursor-pointer"
+              class="px-4 py-2 rounded-xl bg-papel hover:bg-papelSuave border border-azulOscuro/25 text-azulProfundo text-xs font-medium transition-colors cursor-pointer"
             >
-              Copiar enlace
+              Solo copiar enlace
             </button>
           </div>
         </div>
         <p id="generatedLinkFeedback" class="text-xs text-azulProfundo font-medium min-h-[1rem]"></p>
       </div>
 
-      <!-- 4. Tabla de invitados filtrable y buscable con edición y eliminación -->
+      <!-- 4. Tabla de invitados filtrable y buscable con copiar link, edición y eliminación -->
       <div class="space-y-4 pt-2 border-t border-papelSuave">
         <div>
           <h3 class="font-editorial text-2xl font-semibold text-tinta">
-            Gestión de Invitados y Cupos
+            Lista de Invitados y Cupos
           </h3>
           <p class="text-xs text-tintaSecundaria">
-            Entradas deduplicadas automáticamente por nombre normalizado. Los invitados registrados aquí también validan enlaces ?para=...&amp;pases=...
+            Todos los enlaces generados aparecen en <strong>Pendientes</strong> hasta que confirmen asistencia. Podés copiar el link directo de cualquier fila en un clic.
           </p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 bg-papel/70 p-4 rounded-2xl border border-azulOscuro/15">
-          <div class="sm:col-span-6">
-            <label for="rosterAddNameInput" class="block text-[11px] font-medium text-tintaSecundaria mb-1">
-              Invitado o familia
-            </label>
-            <input
-              id="rosterAddNameInput"
-              type="text"
-              placeholder="Ej: Familia Pérez"
-              class="w-full rounded-xl border border-azulOscuro/25 bg-superficie px-3.5 py-2 text-sm text-tinta focus:outline-none focus:border-azulOscuro"
-            >
-          </div>
-          <div class="sm:col-span-3">
-            <label for="rosterAddPassesInput" class="block text-[11px] font-medium text-tintaSecundaria mb-1">
-              Pases asignados
-            </label>
-            <input
-              id="rosterAddPassesInput"
-              type="number"
-              min="1"
-              max="20"
-              value="2"
-              class="w-full rounded-xl border border-azulOscuro/25 bg-superficie px-3.5 py-2 text-sm text-tinta focus:outline-none focus:border-azulOscuro"
-            >
-          </div>
-          <div class="sm:col-span-3 flex items-end">
-            <button
-              type="button"
-              onclick="addOrUpdateRosterGuest()"
-              class="w-full py-2.5 px-4 rounded-xl bg-azulOscuro hover:bg-azulProfundo text-white text-xs font-medium transition-colors cursor-pointer"
-            >
-              + Agregar / Cupo
-            </button>
-          </div>
         </div>
 
         <div class="rounded-2xl bg-papel/50 border border-azulOscuro/20 overflow-hidden">
@@ -855,7 +832,7 @@
             Lo más importante para nosotros es compartir este día con vos. Si igual tenés ganas de hacernos un presente, acá te dejamos nuestros datos:
           </p>
           <p id="detailGiftAlias" class="mt-2 px-3 py-1.5 rounded-xl bg-papel border border-azulOscuro/15 text-xs font-semibold text-azulProfundo break-all">
-            Alias: zarzaglow · CBU: 0000003100063096017695 . Nombre: Miriam Elisabeth Zarza
+            Alias: MIRI.Y.GABY.2027 · CBU: 0000003100012345678901
           </p>
           <button
             type="button"
@@ -1388,8 +1365,9 @@
     const FB_STORAGE_KEY = 'boda_miri_gaby_2027_firebase_cfg_v1';
     const FB_OPTED_OUT_KEY = 'boda_miri_gaby_2027_firebase_opt_out_v1';
     const DEFAULT_PASS_QUOTA = 2;
-    const SAMPLE_TEST_GUEST = { name: 'Lucía Fernández', passes: 2 };
+    const SAMPLE_TEST_GUEST = { name: 'Familia Pérez', passes: 2 };
     const INVITE_SIGNING_SECRET = 'miri_gaby_2027_1303_bernal_gmt3_sig_v1';
+    const DEFAULT_HOST_PIN = '1303';
 
     const MIRI_Y_GABY_FIREBASE_CONFIG = {
       apiKey: "AIzaSyByHb3F0hW2ZGVPLvVTuvdjfK1sflgXuKQ",
@@ -1403,13 +1381,12 @@
     window.__DEFAULT_FIREBASE_CONFIG__ = MIRI_Y_GABY_FIREBASE_CONFIG;
 
     const DEFAULT_EVENT = {
-      name1: 'Miri',
-      name2: 'Gaby',
-      dateDisplay: 'Sábado 13 de Marzo de 2027 · GMT-3',
+      couple: 'Miri & Gaby',
+      dateLabel: 'Sábado 13 de Marzo de 2027 · GMT-3',
       isoDate: '2027-03-13T19:30:00-03:00',
-      whatsappPhone: '5491155551234',
-      dressCode: 'Elegante Sport. Por favor evitar el color blanco y azul, exceptuando a las damas de honor.',
+      dressCode: 'Elegante Sport',
       giftAlias: 'Alias: MIRI.Y.GABY.2027 · CBU: 0000003100012345678901',
+      whatsappPhone: '5491155551234',
       photoUrl: 'https://placehold.co/480x600/E8EFF6/14263B?text=Miri+%26+Gaby',
       ceremonyName: 'Capilla Sagrado Corazón',
       ceremonyAddr: 'Belgrano 260, Bernal, Buenos Aires',
@@ -1421,28 +1398,41 @@
       partyUrl: ''
     };
 
-    const memoryFallbackStore = new Map();
+    let eventConfig = { ...DEFAULT_EVENT };
+    let guests = [];
+    let hostAuthenticated = false;
+    let currentGuestFilter = 'all';
+    let lastRsvpSummaryText = '';
+    let urlGuestName = '';
+    let urlAssignedPasses = null;
+    let urlSignature = '';
+    let hostPreviewGuestName = '';
+    let hostPreviewPasses = null;
+    let inviteValidationState = {
+      mode: 'missing',
+      validName: '',
+      validPasses: DEFAULT_PASS_QUOTA,
+      reason: ''
+    };
+    let musicUnlockListenersAttached = false;
 
-    function safeStorageGet(key) {
+    function safeGetStorage(key) {
       try {
-        if (window.localStorage) {
-          return window.localStorage.getItem(key);
-        }
-      } catch (_) {}
-      return memoryFallbackStore.has(key) ? memoryFallbackStore.get(key) : null;
+        return window.localStorage ? window.localStorage.getItem(key) : null;
+      } catch (_) {
+        return null;
+      }
     }
 
-    function safeStorageSet(key, value) {
-      memoryFallbackStore.set(key, String(value));
+    function safeSetStorage(key, value) {
       try {
         if (window.localStorage) {
-          window.localStorage.setItem(key, String(value));
+          window.localStorage.setItem(key, value);
         }
       } catch (_) {}
     }
 
-    function safeStorageRemove(key) {
-      memoryFallbackStore.delete(key);
+    function safeRemoveStorage(key) {
       try {
         if (window.localStorage) {
           window.localStorage.removeItem(key);
@@ -1450,181 +1440,13 @@
       } catch (_) {}
     }
 
-    let eventConfig = { ...DEFAULT_EVENT };
-    let guests = [];
-    let currentGuestFilter = 'all';
-    let urlGuestName = '';
-    let urlAssignedPasses = null;
-    let urlSignature = '';
-    let inviteValidationState = {
-      mode: 'missing',
-      validName: '',
-      validPasses: DEFAULT_PASS_QUOTA,
-      reason: ''
-    };
-    let hostPreviewGuestName = '';
-    let hostPreviewPasses = null;
-    let hostAuthenticated = false;
-    let lastRsvpSummaryText = '';
-    let musicUnlockListenersAttached = false;
-
-    /**
-     * Sincroniza el estado visual del botón de música según el elemento #weddingMusic.
-     */
-    function syncMusicButtonUI() {
-      const audio = document.getElementById('weddingMusic');
-      const btn = document.getElementById('musicToggleBtn');
-      const icon = document.getElementById('musicBtnIcon');
-      const label = document.getElementById('musicBtnLabel');
-      const isPlaying = Boolean(audio && !audio.paused && !audio.ended);
-
-      if (btn) {
-        btn.setAttribute('aria-pressed', isPlaying ? 'true' : 'false');
-        btn.classList.toggle('bg-azulOscuro', isPlaying);
-        btn.classList.toggle('text-white', isPlaying);
-        btn.classList.toggle('bg-superficie', !isPlaying);
-        btn.classList.toggle('text-azulProfundo', !isPlaying);
-      }
-      if (icon) {
-        icon.textContent = isPlaying ? '❚❚' : '♪';
-      }
-      if (label) {
-        label.textContent = isPlaying ? 'Pausar' : 'Música';
-      }
-    }
-
-    function detachMusicUnlockListeners() {
-      musicUnlockListenersAttached = false;
-      if (window.__musicUnlockHandler) {
-        document.removeEventListener('pointerdown', window.__musicUnlockHandler, true);
-        document.removeEventListener('keydown', window.__musicUnlockHandler, true);
-        document.removeEventListener('touchstart', window.__musicUnlockHandler, true);
-        window.__musicUnlockHandler = null;
-      }
-    }
-
-    /**
-     * Si el navegador bloquea la reproducción automática al cargar, registra oyentes
-     * para iniciar la música en la primera interacción del usuario (clic, toque o tecla).
-     */
-    function attachMusicUnlockOnFirstInteraction() {
-      if (musicUnlockListenersAttached) return;
-      const audio = document.getElementById('weddingMusic');
-      if (!audio || !audio.paused) return;
-
-      musicUnlockListenersAttached = true;
-      const unlockHandler = () => {
-        const targetAudio = document.getElementById('weddingMusic');
-        if (!targetAudio) {
-          detachMusicUnlockListeners();
-          return;
-        }
-        try {
-          const promise = targetAudio.play();
-          if (promise && typeof promise.then === 'function') {
-            promise
-              .then(() => {
-                detachMusicUnlockListeners();
-                syncMusicButtonUI();
-              })
-              .catch(() => {
-                syncMusicButtonUI();
-              });
-          } else {
-            detachMusicUnlockListeners();
-            syncMusicButtonUI();
-          }
-        } catch (_) {
-          syncMusicButtonUI();
-        }
-      };
-
-      window.__musicUnlockHandler = unlockHandler;
-      document.addEventListener('pointerdown', unlockHandler, true);
-      document.addEventListener('keydown', unlockHandler, true);
-      document.addEventListener('touchstart', unlockHandler, true);
-    }
-
-    /**
-     * Intenta reproducir automáticamente ./cancion.mp3 al cargar la invitación.
-     * Si el navegador bloquea el autoplay con sonido, deja listo el arranque en la primera interacción.
-     */
-    function tryAutoplayWeddingMusic() {
-      const audio = document.getElementById('weddingMusic');
-      if (!audio) return;
-      audio.volume = 0.65;
-
-      try {
-        const promise = audio.play();
-        if (promise && typeof promise.then === 'function') {
-          promise
-            .then(() => {
-              detachMusicUnlockListeners();
-              syncMusicButtonUI();
-            })
-            .catch(() => {
-              syncMusicButtonUI();
-              attachMusicUnlockOnFirstInteraction();
-            });
-        } else {
-          syncMusicButtonUI();
-          if (audio.paused) {
-            attachMusicUnlockOnFirstInteraction();
-          }
-        }
-      } catch (_) {
-        syncMusicButtonUI();
-        attachMusicUnlockOnFirstInteraction();
-      }
-    }
-
-    /**
-     * Alterna entre reproducir y pausar el audio ./cancion.mp3 desde el botón del encabezado.
-     */
-    function toggleWeddingMusic() {
-      const audio = document.getElementById('weddingMusic');
-      if (!audio) return;
-
-      try {
-        if (audio.paused) {
-          const playPromise = audio.play();
-          if (playPromise && typeof playPromise.then === 'function') {
-            playPromise
-              .then(() => {
-                detachMusicUnlockListeners();
-                syncMusicButtonUI();
-              })
-              .catch(() => {
-                syncMusicButtonUI();
-              });
-          } else {
-            detachMusicUnlockListeners();
-            syncMusicButtonUI();
-          }
-        } else {
-          detachMusicUnlockListeners();
-          audio.pause();
-          syncMusicButtonUI();
-        }
-      } catch (_) {
-        syncMusicButtonUI();
-      }
-    }
-
-    function bindWeddingMusicEvents() {
-      const audio = document.getElementById('weddingMusic');
-      if (!audio) return;
-      audio.volume = 0.65;
-      audio.addEventListener('play', () => {
-        detachMusicUnlockListeners();
-        syncMusicButtonUI();
-      });
-      audio.addEventListener('pause', syncMusicButtonUI);
-      audio.addEventListener('ended', syncMusicButtonUI);
-      audio.addEventListener('error', () => {
-        syncMusicButtonUI();
-      });
-      syncMusicButtonUI();
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     function normalizeGuestKey(name) {
@@ -1636,131 +1458,184 @@
         .replace(/\s+/g, ' ');
     }
 
-    function computePinDigest(pinValue) {
-      const normalized = String(pinValue || '').trim();
-      let h1 = 0x811c9dc5;
-      let h2 = 0x01000193;
-      for (let i = 0; i < normalized.length; i++) {
-        const ch = normalized.charCodeAt(i);
-        h1 ^= ch;
-        h1 = Math.imul(h1, 0x01000193);
-        h2 ^= (ch + i);
-        h2 = Math.imul(h2, 0x85ebca6b);
-      }
-      return `${(h1 >>> 0).toString(36)}:${(h2 >>> 0).toString(36)}`;
-    }
-
     function computeInviteSignature(guestName, passesCount) {
-      const normName = normalizeGuestKey(guestName);
-      const safePasses = Math.max(1, Math.min(20, parseInt(passesCount, 10) || DEFAULT_PASS_QUOTA));
-      const payload = `${INVITE_SIGNING_SECRET}|${normName}|${safePasses}|2027-03-13`;
-      let h1 = 0x811c9dc5;
-      let h2 = 0x01000193;
-      let h3 = 0x9e3779b9;
+      const payload = `${INVITE_SIGNING_SECRET}|${normalizeGuestKey(guestName)}|${Number(passesCount) || DEFAULT_PASS_QUOTA}`;
+      let h1 = 0xdeadbeef;
+      let h2 = 0x41c6ce57;
       for (let i = 0; i < payload.length; i++) {
         const ch = payload.charCodeAt(i);
-        h1 ^= ch;
-        h1 = Math.imul(h1, 0x01000193);
-        h2 ^= (ch * 131 + i);
-        h2 = Math.imul(h2, 0x85ebca6b);
-        h3 = Math.imul(h3 ^ ch, 0xc2b2ae35) >>> 0;
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
       }
-      return `${(h1 >>> 0).toString(36)}${(h2 >>> 0).toString(36)}${h3.toString(36)}`;
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      const combined = (4294967296 * (2097151 & h2) + (h1 >>> 0));
+      return combined.toString(36).toUpperCase();
     }
 
-    function ensurePinDigestInitialized() {
-      if (!safeStorageGet(PIN_STORAGE_KEY)) {
-        safeStorageSet(PIN_STORAGE_KEY, computePinDigest('1303'));
+    function hashPinString(pin) {
+      const text = `miri_gaby_pin_salt_2027:${String(pin || '').trim()}`;
+      let hash = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        hash ^= text.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
       }
+      return (hash >>> 0).toString(16);
     }
 
-    function escapeHtml(value) {
-      return String(value || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+    function getStoredPinHash() {
+      const saved = safeGetStorage(PIN_STORAGE_KEY);
+      return saved && saved.trim() ? saved.trim() : hashPinString(DEFAULT_HOST_PIN);
     }
 
-    function copyTextFallback(text, statusElementId, successLabel) {
-      const statusEl = document.getElementById(statusElementId);
+    function copyTextFallback(text, feedbackElementId, successMessage) {
+      const el = feedbackElementId ? document.getElementById(feedbackElementId) : null;
       try {
-        const tempArea = document.createElement('textarea');
-        tempArea.value = text;
-        tempArea.setAttribute('readonly', '');
-        tempArea.style.position = 'fixed';
-        tempArea.style.left = '-9999px';
-        document.body.appendChild(tempArea);
-        tempArea.select();
-        const copied = document.execCommand('copy');
-        document.body.removeChild(tempArea);
-
-        if (statusEl) {
-          statusEl.textContent = copied ? (successLabel || 'Copiado al portapapeles.') : 'No se pudo copiar automáticamente.';
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (el) {
+          el.textContent = ok ? successMessage : 'No se pudo copiar automáticamente; seleccioná el texto manualmente.';
         }
       } catch (_) {
-        if (statusEl) {
-          statusEl.textContent = 'No se pudo copiar automáticamente.';
+        if (el) {
+          el.textContent = 'No se pudo copiar automáticamente; seleccioná el texto manualmente.';
         }
       }
     }
 
-    function loadInitialStorage() {
-      ensurePinDigestInitialized();
+    // Control de música de fondo (./cancion.mp3)
+    function syncMusicButtonState() {
+      const audio = document.getElementById('weddingMusic');
+      const btn = document.getElementById('musicToggleBtn');
+      const label = document.getElementById('musicBtnLabel');
+      const icon = document.getElementById('musicBtnIcon');
+      if (!audio || !label) return;
+      const isPlaying = !audio.paused && !audio.ended;
+      label.textContent = isPlaying ? 'Pausar' : 'Música';
+      if (icon) icon.textContent = isPlaying ? '❚❚' : '♪';
+      if (btn) btn.setAttribute('aria-pressed', isPlaying ? 'true' : 'false');
+    }
+
+    function attachMusicUnlockOnFirstInteraction() {
+      if (musicUnlockListenersAttached) return;
+      musicUnlockListenersAttached = true;
+
+      const removeListeners = () => {
+        document.removeEventListener('pointerdown', unlock, true);
+        document.removeEventListener('keydown', unlock, true);
+        document.removeEventListener('touchstart', unlock, true);
+      };
+
+      const unlock = () => {
+        const audio = document.getElementById('weddingMusic');
+        if (!audio) return;
+        if (!audio.paused) {
+          removeListeners();
+          return;
+        }
+        audio.play()
+          .then(() => {
+            syncMusicButtonState();
+            removeListeners();
+          })
+          .catch(() => {});
+      };
+
+      document.addEventListener('pointerdown', unlock, true);
+      document.addEventListener('keydown', unlock, true);
+      document.addEventListener('touchstart', unlock, true);
+    }
+
+    function tryAutoplayWeddingMusic() {
+      const audio = document.getElementById('weddingMusic');
+      if (!audio) return;
+      audio.volume = 0.7;
+      audio.play()
+        .then(() => {
+          syncMusicButtonState();
+        })
+        .catch(() => {
+          syncMusicButtonState();
+          attachMusicUnlockOnFirstInteraction();
+        });
+    }
+
+    function toggleWeddingMusic() {
+      const audio = document.getElementById('weddingMusic');
+      if (!audio) return;
+      if (audio.paused) {
+        audio.volume = 0.7;
+        audio.play()
+          .then(() => syncMusicButtonState())
+          .catch(() => syncMusicButtonState());
+      } else {
+        audio.pause();
+        syncMusicButtonState();
+      }
+    }
+
+    // Persistencia local + sincronización opcional en Firestore
+    function loadLocalState() {
       try {
-        const rawEvt = safeStorageGet(EVENT_STORAGE_KEY);
+        const rawEvt = safeGetStorage(EVENT_STORAGE_KEY);
         if (rawEvt) {
-          eventConfig = { ...DEFAULT_EVENT, ...JSON.parse(rawEvt) };
-        }
-      } catch (_) {
-        eventConfig = { ...DEFAULT_EVENT };
-      }
-
-      try {
-        const rawGuests = safeStorageGet(GUESTS_STORAGE_KEY);
-        if (rawGuests) {
-          const parsed = JSON.parse(rawGuests);
-          if (Array.isArray(parsed)) {
-            guests = parsed;
+          const parsedEvt = JSON.parse(rawEvt);
+          if (parsedEvt && typeof parsedEvt === 'object') {
+            eventConfig = { ...DEFAULT_EVENT, ...parsedEvt };
           }
         }
-      } catch (_) {
-        guests = [];
-      }
+      } catch (_) {}
 
-      const optedOut = safeStorageGet(FB_OPTED_OUT_KEY) === '1';
-      let savedFb = safeStorageGet(FB_STORAGE_KEY);
-      if (!optedOut && (!savedFb || !savedFb.trim())) {
-        savedFb = JSON.stringify(MIRI_Y_GABY_FIREBASE_CONFIG, null, 2);
-        safeStorageSet(FB_STORAGE_KEY, savedFb);
-      }
+      try {
+        const rawGuests = safeGetStorage(GUESTS_STORAGE_KEY);
+        if (rawGuests) {
+          const parsedGuests = JSON.parse(rawGuests);
+          if (Array.isArray(parsedGuests)) {
+            guests = parsedGuests;
+          }
+        }
+      } catch (_) {}
 
       const fbInput = document.getElementById('cfgFirebaseJsonInput');
+      const optedOut = safeGetStorage(FB_OPTED_OUT_KEY) === '1';
+      let savedFb = safeGetStorage(FB_STORAGE_KEY);
+      if (!optedOut && (!savedFb || !savedFb.trim()) && window.__DEFAULT_FIREBASE_CONFIG__) {
+        savedFb = JSON.stringify(window.__DEFAULT_FIREBASE_CONFIG__, null, 2);
+        safeSetStorage(FB_STORAGE_KEY, savedFb);
+      }
       if (fbInput) {
         fbInput.value = optedOut ? '' : (savedFb || '');
       }
     }
 
     function saveEventLocal() {
-      safeStorageSet(EVENT_STORAGE_KEY, JSON.stringify(eventConfig));
+      safeSetStorage(EVENT_STORAGE_KEY, JSON.stringify(eventConfig));
       if (typeof window.__cloudPersistEvent === 'function') {
-        window.__cloudPersistEvent({ ...eventConfig, updatedAt: Date.now() }).catch(() => {});
+        window.__cloudPersistEvent(eventConfig).catch(() => {});
       }
     }
 
     function saveGuestsLocal() {
-      safeStorageSet(GUESTS_STORAGE_KEY, JSON.stringify(guests));
+      safeSetStorage(GUESTS_STORAGE_KEY, JSON.stringify(guests));
     }
 
     function persistSingleGuest(guestRecord) {
       saveGuestsLocal();
-      if (typeof window.__cloudPersistGuest === 'function') {
+      if (typeof window.__cloudPersistGuest === 'function' && guestRecord) {
         window.__cloudPersistGuest(guestRecord).catch(() => {});
       }
     }
 
     function removeGuestRecord(guestId) {
+      if (!hostAuthenticated) return;
       guests = guests.filter((g) => g.id !== guestId);
       saveGuestsLocal();
       if (typeof window.__cloudRemoveGuest === 'function') {
@@ -1771,103 +1646,59 @@
       reconcileDynamicGreetingAndQuota();
     }
 
-    window.__onCloudEventUpdate = function(cloudData) {
-      if (!cloudData || typeof cloudData !== 'object') return;
-      eventConfig = { ...DEFAULT_EVENT, ...cloudData };
-      safeStorageSet(EVENT_STORAGE_KEY, JSON.stringify(eventConfig));
-      fillHostConfigInputs();
-      renderWeddingPage();
-    };
-
-    window.__onCloudGuestsUpdate = function(cloudGuests) {
-      if (!Array.isArray(cloudGuests)) return;
-      const mergedMap = new Map();
-      cloudGuests.forEach((item) => {
-        const key = normalizeGuestKey(item.name || item.id);
-        if (!key) return;
-        const prev = mergedMap.get(key);
-        if (!prev || (item.updatedAt || 0) >= (prev.updatedAt || 0)) {
-          mergedMap.set(key, {
-            id: item.id || `guest_${key}`,
-            name: item.name || 'Invitado',
-            status: item.status || 'pending',
-            assignedPasses: Math.max(1, Number(item.assignedPasses) || DEFAULT_PASS_QUOTA),
-            attendees: Math.max(0, Number(item.attendees) || 0),
-            companions: item.companions || '',
-            message: item.message || '',
-            updatedAt: item.updatedAt || Date.now()
-          });
-        }
-      });
-      guests = Array.from(mergedMap.values()).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-      saveGuestsLocal();
-      refreshHostCounters();
-      renderGuestTable();
-      reconcileDynamicGreetingAndQuota();
-    };
-
-    window.__setStorageModeBadge = function(label) {
-      const badge = document.getElementById('storageBadge');
-      if (badge) badge.textContent = label;
-    };
-
-    window.__setFirebaseSyncStatus = function(msg) {
-      const el = document.getElementById('cfgFirebaseStatus');
-      if (el) el.textContent = msg;
-    };
-
+    // Acceso y gestión del Modo Anfitriones
     function openHostPinGate() {
-      const panel = document.getElementById('hostPanel');
-      if (hostAuthenticated && panel) {
-        panel.classList.remove('hidden');
-        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (hostAuthenticated) {
+        const panel = document.getElementById('hostPanel');
+        if (panel) {
+          panel.classList.remove('hidden');
+          fillHostConfigInputs();
+          refreshHostCounters();
+          renderGuestTable();
+          panel.scrollIntoView({ behavior: 'smooth' });
+        }
         return;
       }
-
       const modal = document.getElementById('hostPinModal');
       const input = document.getElementById('hostPinGateInput');
-      const errEl = document.getElementById('hostPinGateError');
-      if (errEl) {
-        errEl.textContent = '';
-        errEl.classList.add('hidden');
+      const err = document.getElementById('hostPinGateError');
+      if (err) {
+        err.textContent = '';
+        err.classList.add('hidden');
       }
       if (input) input.value = '';
-      if (modal) {
-        modal.classList.remove('hidden');
-        setTimeout(() => {
-          try { input && input.focus(); } catch (_) {}
-        }, 60);
-      }
+      if (modal) modal.classList.remove('hidden');
+      setTimeout(() => input?.focus(), 40);
     }
 
     function closeHostPinGate() {
-      const modal = document.getElementById('hostPinModal');
-      const input = document.getElementById('hostPinGateInput');
-      if (input) input.value = '';
-      if (modal) modal.classList.add('hidden');
+      document.getElementById('hostPinModal')?.classList.add('hidden');
     }
 
     function submitHostPinGate(event) {
       if (event) event.preventDefault();
-      ensurePinDigestInitialized();
       const input = document.getElementById('hostPinGateInput');
-      const errEl = document.getElementById('hostPinGateError');
-      const enteredDigest = computePinDigest(input ? input.value : '');
-      const storedDigest = safeStorageGet(PIN_STORAGE_KEY);
+      const err = document.getElementById('hostPinGateError');
+      const entered = (input?.value || '').trim();
 
-      if (enteredDigest && enteredDigest === storedDigest) {
-        hostAuthenticated = true;
-        closeHostPinGate();
-        const panel = document.getElementById('hostPanel');
-        if (panel) {
-          panel.classList.remove('hidden');
-          refreshHostCounters();
-          renderGuestTable();
-          panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (!entered || hashPinString(entered) !== getStoredPinHash()) {
+        if (err) {
+          err.textContent = 'PIN incorrecto. Verificá e intentá nuevamente.';
+          err.classList.remove('hidden');
         }
-      } else if (errEl) {
-        errEl.textContent = 'PIN incorrecto.';
-        errEl.classList.remove('hidden');
+        input?.select();
+        return;
+      }
+
+      hostAuthenticated = true;
+      closeHostPinGate();
+      const panel = document.getElementById('hostPanel');
+      if (panel) {
+        panel.classList.remove('hidden');
+        fillHostConfigInputs();
+        refreshHostCounters();
+        renderGuestTable();
+        panel.scrollIntoView({ behavior: 'smooth' });
       }
     }
 
@@ -1875,50 +1706,45 @@
       hostAuthenticated = false;
       hostPreviewGuestName = '';
       hostPreviewPasses = null;
+      document.getElementById('hostPanel')?.classList.add('hidden');
       reconcileDynamicGreetingAndQuota();
-      const panel = document.getElementById('hostPanel');
-      if (panel) panel.classList.add('hidden');
     }
 
     function collapseHostPanel() {
-      const panel = document.getElementById('hostPanel');
-      if (panel) panel.classList.add('hidden');
+      document.getElementById('hostPanel')?.classList.add('hidden');
     }
 
     function updateHostPinValue() {
       if (!hostAuthenticated) return;
-      const pinInput = document.getElementById('cfgNewPinInput');
+      const input = document.getElementById('cfgNewPinInput');
       const statusEl = document.getElementById('cfgPinStatus');
-      const nextPin = pinInput ? pinInput.value.trim() : '';
-      if (!nextPin) {
-        if (statusEl) statusEl.textContent = 'Ingresa un nuevo PIN.';
+      const newPin = (input?.value || '').trim();
+      if (newPin.length < 4) {
+        if (statusEl) statusEl.textContent = 'El nuevo PIN debe tener al menos 4 caracteres.';
         return;
       }
-      safeStorageSet(PIN_STORAGE_KEY, computePinDigest(nextPin));
-      if (pinInput) pinInput.value = '';
-      if (statusEl) statusEl.textContent = 'PIN actualizado.';
+      safeSetStorage(PIN_STORAGE_KEY, hashPinString(newPin));
+      if (input) input.value = '';
+      if (statusEl) statusEl.textContent = 'PIN de anfitrión actualizado correctamente.';
     }
 
     function saveFirebaseJsonConfig() {
       if (!hostAuthenticated) return;
-      const textarea = document.getElementById('cfgFirebaseJsonInput');
+      const raw = (document.getElementById('cfgFirebaseJsonInput')?.value || '').trim();
       const statusEl = document.getElementById('cfgFirebaseStatus');
-      const raw = textarea ? textarea.value.trim() : '';
       if (!raw) {
-        clearFirebaseJsonConfig();
+        if (statusEl) statusEl.textContent = 'Pegá el JSON de configuración de Firebase primero.';
         return;
       }
       try {
         const parsed = JSON.parse(raw);
         if (!parsed || !parsed.apiKey || !parsed.projectId) {
-          if (statusEl) statusEl.textContent = 'El JSON debe incluir apiKey y projectId.';
-          return;
+          throw new Error('Faltan apiKey o projectId.');
         }
-        safeStorageRemove(FB_OPTED_OUT_KEY);
-        safeStorageSet(FB_STORAGE_KEY, JSON.stringify(parsed, null, 2));
-        if (typeof window.__reloadFirebaseSync === 'function') {
-          window.__reloadFirebaseSync();
-        }
+        safeRemoveStorage(FB_OPTED_OUT_KEY);
+        safeSetStorage(FB_STORAGE_KEY, JSON.stringify(parsed, null, 2));
+        if (statusEl) statusEl.textContent = 'Conectando con Firebase...';
+        window.__reloadFirebaseSync?.();
       } catch (err) {
         if (statusEl) statusEl.textContent = `JSON inválido: ${err.message}`;
       }
@@ -1926,47 +1752,37 @@
 
     function clearFirebaseJsonConfig() {
       if (!hostAuthenticated) return;
-      safeStorageSet(FB_OPTED_OUT_KEY, '1');
-      safeStorageRemove(FB_STORAGE_KEY);
-      const textarea = document.getElementById('cfgFirebaseJsonInput');
-      if (textarea) textarea.value = '';
-      window.__cloudPersistEvent = null;
-      window.__cloudPersistGuest = null;
-      window.__cloudRemoveGuest = null;
-      window.__setStorageModeBadge?.('Almacenamiento: localStorage');
-      window.__setFirebaseSyncStatus?.('Usando localStorage.');
+      safeSetStorage(FB_OPTED_OUT_KEY, '1');
+      safeRemoveStorage(FB_STORAGE_KEY);
+      const input = document.getElementById('cfgFirebaseJsonInput');
+      if (input) input.value = '';
+      window.__reloadFirebaseSync?.();
     }
 
-    function readUrlSearchParams() {
-      let params;
+    function parseUrlParameters() {
       try {
-        params = new URLSearchParams(window.location.search || '');
-      } catch (_) {
-        params = new URLSearchParams();
-      }
-
-      const rawPara = params.get('para');
-      const rawPasses = params.get('pases');
-      const rawSig = params.get('sig');
-
-      urlGuestName = rawPara && rawPara.trim() ? rawPara.trim() : '';
-      urlSignature = rawSig && rawSig.trim() ? rawSig.trim() : '';
-
-      if (rawPasses !== null) {
-        const parsedPasses = parseInt(rawPasses, 10);
-        if (!isNaN(parsedPasses) && parsedPasses >= 1 && parsedPasses <= 20 && String(parsedPasses) === rawPasses.trim()) {
-          urlAssignedPasses = parsedPasses;
+        const params = new URLSearchParams(window.location.search || '');
+        urlGuestName = (params.get('para') || '').trim();
+        const rawPasses = params.get('pases');
+        if (rawPasses !== null && rawPasses.trim() !== '') {
+          const parsed = parseInt(rawPasses, 10);
+          urlAssignedPasses = isNaN(parsed) ? -1 : parsed;
         } else {
-          urlAssignedPasses = NaN;
+          urlAssignedPasses = null;
         }
-      } else {
+        urlSignature = (params.get('sig') || '').trim().toUpperCase();
+      } catch (_) {
+        urlGuestName = '';
         urlAssignedPasses = null;
+        urlSignature = '';
       }
+    }
 
+    function initializeLinkGeneratorDefaults() {
       const linkNameInput = document.getElementById('linkGenNameInput');
       const linkPassesInput = document.getElementById('linkGenPassesInput');
       if (linkNameInput) {
-        linkNameInput.value = urlGuestName || SAMPLE_TEST_GUEST.name;
+        linkNameInput.value = urlGuestName || '';
       }
       if (linkPassesInput) {
         const validPreviewPasses = (typeof urlAssignedPasses === 'number' && !isNaN(urlAssignedPasses))
@@ -1976,6 +1792,96 @@
       }
 
       updateGeneratedInvitePreview();
+    }
+
+    function resolveFullInviteUrl(guestName, passesCount) {
+      const relUrl = buildInviteUrlString(guestName, passesCount);
+      try {
+        if (window.location.href && window.location.href.startsWith('http')) {
+          return new URL(relUrl, window.location.href).href;
+        }
+      } catch (_) {}
+      return relUrl;
+    }
+
+    function generateLinkAndAddPending() {
+      if (!hostAuthenticated) return;
+      const nameInput = document.getElementById('linkGenNameInput');
+      const passesInput = document.getElementById('linkGenPassesInput');
+      const feedbackEl = document.getElementById('generatedLinkFeedback');
+
+      const nameVal = (nameInput?.value || '').trim();
+      if (!nameVal) {
+        if (feedbackEl) feedbackEl.textContent = 'Escribí el nombre del invitado o familia antes de generar el enlace.';
+        nameInput?.focus();
+        return;
+      }
+
+      const parsedPasses = parseInt(passesInput?.value || String(DEFAULT_PASS_QUOTA), 10);
+      const passesVal = (!isNaN(parsedPasses) && parsedPasses >= 1) ? Math.min(20, parsedPasses) : DEFAULT_PASS_QUOTA;
+      if (passesInput) passesInput.value = String(passesVal);
+
+      const key = normalizeGuestKey(nameVal);
+      const existingIdx = guests.findIndex((g) => normalizeGuestKey(g.name) === key);
+
+      let targetRecord;
+      let statusNote = 'agregado a Pendientes';
+      if (existingIdx >= 0) {
+        const prev = guests[existingIdx];
+        const keepsExistingStatus = prev.status === 'confirmed' || prev.status === 'declined';
+        targetRecord = {
+          ...prev,
+          name: nameVal,
+          status: keepsExistingStatus ? prev.status : 'pending',
+          assignedPasses: passesVal,
+          attendees: prev.status === 'confirmed'
+            ? Math.min(Math.max(1, Number(prev.attendees) || 1), passesVal)
+            : 0,
+          updatedAt: Date.now()
+        };
+        guests[existingIdx] = targetRecord;
+        statusNote = keepsExistingStatus
+          ? `cupo actualizado a ${passesVal} pases (mantiene estado ${prev.status === 'confirmed' ? 'Confirmado' : 'No asiste'})`
+          : 'actualizado en Pendientes';
+      } else {
+        targetRecord = {
+          id: `guest_${key.replace(/[^a-z0-9]/g, '_') || Date.now()}`,
+          name: nameVal,
+          status: 'pending',
+          assignedPasses: passesVal,
+          attendees: 0,
+          companions: '',
+          message: '',
+          updatedAt: Date.now()
+        };
+        guests.unshift(targetRecord);
+      }
+
+      persistSingleGuest(targetRecord);
+      updateGeneratedInvitePreview();
+      refreshHostCounters();
+      renderGuestTable();
+      reconcileDynamicGreetingAndQuota();
+
+      const fullUrl = resolveFullInviteUrl(nameVal, passesVal);
+      copyTextFallback(
+        fullUrl,
+        'generatedLinkFeedback',
+        `Enlace copiado y ${nameVal} (${passesVal} ${passesVal === 1 ? 'pase' : 'pases'}) ${statusNote}: ${fullUrl}`
+      );
+    }
+
+    function copyGuestInviteLinkById(guestId) {
+      if (!hostAuthenticated) return;
+      const target = guests.find((g) => g.id === guestId);
+      if (!target) return;
+      const passes = Math.max(1, Math.min(20, Number(target.assignedPasses) || DEFAULT_PASS_QUOTA));
+      const fullUrl = resolveFullInviteUrl(target.name, passes);
+      copyTextFallback(
+        fullUrl,
+        'generatedLinkFeedback',
+        `Enlace de ${target.name} (${passes} ${passes === 1 ? 'pase' : 'pases'}) copiado: ${fullUrl}`
+      );
     }
 
     function loadSampleTestLink() {
@@ -2202,16 +2108,10 @@
       if (!hostAuthenticated) return;
       const nameVal = (document.getElementById('linkGenNameInput')?.value || '').trim();
       const passesVal = parseInt(document.getElementById('linkGenPassesInput')?.value, 10);
-      const relUrl = buildInviteUrlString(
+      const finalUrl = resolveFullInviteUrl(
         nameVal || SAMPLE_TEST_GUEST.name,
         isNaN(passesVal) ? SAMPLE_TEST_GUEST.passes : passesVal
       );
-      let finalUrl = relUrl;
-      try {
-        if (window.location.href && window.location.href.startsWith('http')) {
-          finalUrl = new URL(relUrl, window.location.href).href;
-        }
-      } catch (_) {}
       copyTextFallback(finalUrl, 'generatedLinkFeedback', `Enlace copiado: ${finalUrl}`);
     }
 
@@ -2931,6 +2831,13 @@
             <td class="py-3 px-4 text-right whitespace-nowrap">
               <button
                 type="button"
+                onclick="copyGuestInviteLinkById('${escapeHtml(g.id)}')"
+                class="px-2.5 py-1 rounded-lg bg-azulSuave hover:bg-azulOscuro hover:text-white border border-azulOscuro/25 text-[11px] font-medium text-azulProfundo mr-1 transition-colors cursor-pointer"
+              >
+                Copiar link
+              </button>
+              <button
+                type="button"
                 onclick="openEditGuestModal('${escapeHtml(g.id)}')"
                 class="px-2.5 py-1 rounded-lg bg-papel hover:bg-papelSuave border border-azulOscuro/20 text-[11px] font-medium text-tinta mr-1 cursor-pointer"
               >
@@ -3092,6 +2999,8 @@
       updateHostPinValue,
       saveFirebaseJsonConfig,
       clearFirebaseJsonConfig,
+      generateLinkAndAddPending,
+      copyGuestInviteLinkById,
       loadSampleTestLink,
       handleRsvpNameInput,
       updateGeneratedInvitePreview,
@@ -3124,24 +3033,52 @@
       downloadCalendarIcs
     });
 
+    // Hooks de sincronización con Firestore
+    window.__setStorageModeBadge = (txt) => {
+      const el = document.getElementById('storageBadge');
+      if (el) el.textContent = txt;
+    };
+
+    window.__setFirebaseSyncStatus = (txt) => {
+      const el = document.getElementById('cfgFirebaseStatus');
+      if (el) el.textContent = txt;
+    };
+
+    window.__onCloudEventUpdate = (cloudEvt) => {
+      if (!cloudEvt || typeof cloudEvt !== 'object') return;
+      eventConfig = { ...DEFAULT_EVENT, ...cloudEvt };
+      safeSetStorage(EVENT_STORAGE_KEY, JSON.stringify(eventConfig));
+      renderWeddingPage();
+      if (hostAuthenticated) fillHostConfigInputs();
+    };
+
+    window.__onCloudGuestsUpdate = (cloudGuests) => {
+      if (!Array.isArray(cloudGuests)) return;
+      guests = cloudGuests;
+      saveGuestsLocal();
+      refreshHostCounters();
+      renderGuestTable();
+      reconcileDynamicGreetingAndQuota();
+    };
+
     document.addEventListener('DOMContentLoaded', () => {
-      try {
-        bindWeddingMusicEvents();
-        loadInitialStorage();
-        readUrlSearchParams();
-        fillHostConfigInputs();
-        renderWeddingPage();
-        reconcileDynamicGreetingAndQuota();
-        toggleAttendanceFields();
-        refreshHostCounters();
-        renderGuestTable();
-        updateCountdown();
-        tryAutoplayWeddingMusic();
-        setInterval(updateCountdown, 1000);
-        observeSections();
-      } catch (err) {
-        console.warn('Error controlado durante el arranque:', err?.message || err);
+      loadLocalState();
+      parseUrlParameters();
+      renderWeddingPage();
+      initializeLinkGeneratorDefaults();
+      reconcileDynamicGreetingAndQuota();
+      toggleAttendanceFields();
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+      observeSections();
+
+      const audio = document.getElementById('weddingMusic');
+      if (audio) {
+        audio.addEventListener('play', syncMusicButtonState);
+        audio.addEventListener('pause', syncMusicButtonState);
+        audio.addEventListener('ended', syncMusicButtonState);
       }
+      tryAutoplayWeddingMusic();
     });
   </script>
 </body>
