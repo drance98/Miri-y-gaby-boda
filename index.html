@@ -1367,7 +1367,6 @@
     const DEFAULT_PASS_QUOTA = 2;
     const SAMPLE_TEST_GUEST = { name: 'Familia Pérez', passes: 2 };
     const INVITE_SIGNING_SECRET = 'miri_gaby_2027_1303_bernal_gmt3_sig_v1';
-    const DEFAULT_HOST_PIN = '1303';
 
     const MIRI_Y_GABY_FIREBASE_CONFIG = {
       apiKey: "AIzaSyByHb3F0hW2ZGVPLvVTuvdjfK1sflgXuKQ",
@@ -1485,7 +1484,12 @@
 
     function getStoredPinHash() {
       const saved = safeGetStorage(PIN_STORAGE_KEY);
-      return saved && saved.trim() ? saved.trim() : hashPinString(DEFAULT_HOST_PIN);
+      if (saved && saved.trim()) {
+        return saved.trim();
+      }
+      const initialHash = hashPinString('1303');
+      safeSetStorage(PIN_STORAGE_KEY, initialHash);
+      return initialHash;
     }
 
     function copyTextFallback(text, feedbackElementId, successMessage) {
@@ -1680,8 +1684,9 @@
       const input = document.getElementById('hostPinGateInput');
       const err = document.getElementById('hostPinGateError');
       const entered = (input?.value || '').trim();
+      const enteredHash = hashPinString(entered);
 
-      if (!entered || hashPinString(entered) !== getStoredPinHash()) {
+      if (!entered || enteredHash !== getStoredPinHash()) {
         if (err) {
           err.textContent = 'PIN incorrecto. Verificá e intentá nuevamente.';
           err.classList.remove('hidden');
