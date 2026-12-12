@@ -314,7 +314,7 @@
               Generar Enlace y Agregar a Pendientes
             </h3>
             <p class="text-xs text-tintaSecundaria mt-0.5">
-              Escribí el invitado y sus pases: se genera y copia el enlace firmado (<code class="text-azulProfundo">?para=...&amp;pases=...&amp;sig=...</code>) y queda anotado automáticamente en <strong>Pendientes</strong>.
+              Escribí el invitado y sus pases: se genera y copia el enlace firmado (<code class="text-azulProfundo">?para=...&amp;pases=...&amp;sig=...</code>) y queda anotado automáticamente en <strong>Pendientes</strong>. Al eliminar un invitado, su enlace se invalida hasta que lo vuelvas a generar.
             </p>
           </div>
           <button
@@ -397,7 +397,7 @@
             Lista de Invitados y Cupos
           </h3>
           <p class="text-xs text-tintaSecundaria">
-            Todos los enlaces generados aparecen en <strong>Pendientes</strong> hasta que confirmen asistencia. Podés copiar el link directo de cualquier fila en un clic.
+            Todos los enlaces generados aparecen en <strong>Pendientes</strong> hasta que confirmen asistencia. Al eliminar un invitado, su enlace se invalida automáticamente.
           </p>
         </div>
 
@@ -1254,6 +1254,7 @@
           window.__cloudPersistEvent = null;
           window.__cloudPersistGuest = null;
           window.__cloudRemoveGuest = null;
+          window.__cloudPersistRevoked = null;
           return;
         }
 
@@ -1343,6 +1344,10 @@
           window.__cloudRemoveGuest = async (guestId) => {
             await deleteDoc(doc(db, 'artifacts', scopeId, 'public', 'data', 'wedding_guests', guestId));
           };
+
+          window.__cloudPersistRevoked = async (revokedList) => {
+            await setDoc(eventDocRef, { revokedGuestKeys: revokedList }, { merge: true });
+          };
         });
       } catch (err) {
         window.__setStorageModeBadge?.('Almacenamiento: localStorage');
@@ -1361,6 +1366,7 @@
      */
     const EVENT_STORAGE_KEY = 'boda_miri_gaby_2027_event_data_v7';
     const GUESTS_STORAGE_KEY = 'boda_miri_gaby_2027_guests_data_v7';
+    const REVOKED_STORAGE_KEY = 'boda_miri_gaby_2027_revoked_guests_v1';
     const PIN_STORAGE_KEY = 'boda_miri_gaby_2027_host_pin_hash_v7';
     const FB_STORAGE_KEY = 'boda_miri_gaby_2027_firebase_cfg_v1';
     const FB_OPTED_OUT_KEY = 'boda_miri_gaby_2027_firebase_opt_out_v1';
@@ -1399,6 +1405,7 @@
 
     let eventConfig = { ...DEFAULT_EVENT };
     let guests = [];
+    let revokedGuestKeys = [];
     let hostAuthenticated = false;
     let currentGuestFilter = 'all';
     let lastRsvpSummaryText = '';
@@ -1608,6 +1615,16 @@
         }
       } catch (_) {}
 
+      try {
+        const rawRevoked = safeGetStorage(REVOKED_STORAGE_KEY);
+        if (rawRevoked) {
+          const parsedRevoked = JSON.parse(rawRevoked);
+          if (Array.isArray(parsedRevoked)) {
+            revokedGuestKeys = parsedRevoked.map((k) => normalizeGuestKey(k)).filter(Boolean);
+          }
+        }
+      } catch (_) {}
+
       const fbInput = document.getElementById('cfgFirebaseJsonInput');
       const optedOut = safeGetStorage(FB_OPTED_OUT_KEY) === '1';
       let savedFb = safeGetStorage(FB_STORAGE_KEY);
@@ -1631,6 +1648,40 @@
       safeSetStorage(GUESTS_STORAGE_KEY, JSON.stringify(guests));
     }
 
+    function saveRevokedLocal() {
+      const cleanList = Array.from(new Set(revokedGuestKeys.map((k) => normalizeGuestKey(k)).filter(Boolean)));
+      revokedGuestKeys = cleanList;
+      safeSetStorage(REVOKED_STORAGE_KEY, JSON.stringify(cleanList));
+      if (typeof window.__cloudPersistRevoked === 'function') {
+        window.__cloudPersistRevoked(cleanList).catch(() => {});
+      }
+    }
+
+    function isGuestRevoked(name) {
+      const key = normalizeGuestKey(name);
+      if (!key) return false;
+      return revokedGuestKeys.includes(key);
+    }
+
+    function revokeGuestName(name) {
+      const key = normalizeGuestKey(name);
+      if (!key) return;
+      if (!revokedGuestKeys.includes(key)) {
+        revokedGuestKeys.push(key);
+        saveRevokedLocal();
+      }
+    }
+
+    function unrevokeGuestName(name) {
+      const key = normalizeGuestKey(name);
+      if (!key) return;
+      const next = revokedGuestKeys.filter((k) => k !== key);
+      if (next.length !== revokedGuestKeys.length) {
+        revokedGuestKeys = next;
+        saveRevokedLocal();
+      }
+    }
+
     function persistSingleGuest(guestRecord) {
       saveGuestsLocal();
       if (typeof window.__cloudPersistGuest === 'function' && guestRecord) {
@@ -1640,6 +1691,10 @@
 
     function removeGuestRecord(guestId) {
       if (!hostAuthenticated) return;
+      const target = guests.find((g) => g.id === guestId);
+      if (target && target.name) {
+        revokeGuestName(target.name);
+      }
       guests = guests.filter((g) => g.id !== guestId);
       saveGuestsLocal();
       if (typeof window.__cloudRemoveGuest === 'function') {
@@ -1827,6 +1882,7 @@
       if (passesInput) passesInput.value = String(passesVal);
 
       const key = normalizeGuestKey(nameVal);
+      unrevokeGuestName(nameVal);
       const existingIdx = guests.findIndex((g) => normalizeGuestKey(g.name) === key);
 
       let targetRecord;
@@ -1924,6 +1980,15 @@
         };
       }
 
+      if (isGuestRevoked(urlGuestName)) {
+        return {
+          mode: 'revoked',
+          validName: '',
+          validPasses: DEFAULT_PASS_QUOTA,
+          reason: 'Este enlace de invitación fue dado de baja o invalidado por los anfitriones.'
+        };
+      }
+
       const matchedRoster = guests.find((g) => normalizeGuestKey(g.name) === normalizeGuestKey(urlGuestName));
       const hasExplicitPasses = urlAssignedPasses !== null;
       const validExplicitPasses = typeof urlAssignedPasses === 'number' && !isNaN(urlAssignedPasses) && urlAssignedPasses >= 1 && urlAssignedPasses <= 20;
@@ -1944,21 +2009,19 @@
       const expectedSig = computeInviteSignature(urlGuestName, effectivePasses);
       const sigValid = Boolean(urlSignature) && urlSignature === expectedSig;
 
-      if (sigValid) {
-        if (matchedRoster) {
-          const rosterPasses = Math.max(1, Math.min(20, Number(matchedRoster.assignedPasses) || DEFAULT_PASS_QUOTA));
-          if (validExplicitPasses && rosterPasses !== urlAssignedPasses) {
-            return {
-              mode: 'tampered',
-              validName: '',
-              validPasses: DEFAULT_PASS_QUOTA,
-              reason: 'El cupo indicado en el enlace no coincide con el registro de invitados. La confirmación está bloqueada.'
-            };
-          }
+      if (sigValid && matchedRoster) {
+        const rosterPasses = Math.max(1, Math.min(20, Number(matchedRoster.assignedPasses) || DEFAULT_PASS_QUOTA));
+        if (validExplicitPasses && rosterPasses !== urlAssignedPasses) {
+          return {
+            mode: 'tampered',
+            validName: '',
+            validPasses: DEFAULT_PASS_QUOTA,
+            reason: 'El cupo indicado en el enlace no coincide con el registro de invitados. La confirmación está bloqueada.'
+          };
         }
         return {
           mode: 'valid_url',
-          validName: urlGuestName,
+          validName: matchedRoster.name || urlGuestName,
           validPasses: effectivePasses,
           reason: ''
         };
@@ -1986,7 +2049,7 @@
         mode: 'tampered',
         validName: '',
         validPasses: DEFAULT_PASS_QUOTA,
-        reason: 'El enlace de invitación no tiene una firma válida y el invitado no figura en la lista registrada. Por seguridad, la confirmación está bloqueada.'
+        reason: 'El enlace de invitación no corresponde a un invitado activo en la lista. La confirmación está bloqueada.'
       };
     }
 
@@ -2029,9 +2092,13 @@
       } else {
         if (greetingEl) greetingEl.textContent = '¡Hola, Queridos Invitados!';
         if (quotaBanner) {
-          quotaBanner.textContent = state.mode === 'tampered'
-            ? 'Enlace no válido o alterado'
-            : 'Invitación genérica · Requiere enlace personalizado';
+          if (state.mode === 'revoked') {
+            quotaBanner.textContent = 'Enlace invalidado / dado de baja';
+          } else if (state.mode === 'tampered') {
+            quotaBanner.textContent = 'Enlace no válido o alterado';
+          } else {
+            quotaBanner.textContent = 'Invitación genérica · Requiere enlace personalizado';
+          }
         }
 
         if (rsvpNameInput) {
@@ -2742,6 +2809,7 @@
       }
 
       const key = normalizeGuestKey(nameVal);
+      unrevokeGuestName(nameVal);
       const existingIdx = guests.findIndex((g) => normalizeGuestKey(g.name) === key);
 
       let targetRecord;
@@ -2902,6 +2970,7 @@
       const idx = guests.findIndex((g) => g.id === idVal);
       if (idx < 0) return;
 
+      unrevokeGuestName(nameVal);
       const updated = {
         ...guests[idx],
         name: nameVal,
@@ -3052,8 +3121,13 @@
     window.__onCloudEventUpdate = (cloudEvt) => {
       if (!cloudEvt || typeof cloudEvt !== 'object') return;
       eventConfig = { ...DEFAULT_EVENT, ...cloudEvt };
+      if (Array.isArray(cloudEvt.revokedGuestKeys)) {
+        revokedGuestKeys = cloudEvt.revokedGuestKeys.map((k) => normalizeGuestKey(k)).filter(Boolean);
+        safeSetStorage(REVOKED_STORAGE_KEY, JSON.stringify(revokedGuestKeys));
+      }
       safeSetStorage(EVENT_STORAGE_KEY, JSON.stringify(eventConfig));
       renderWeddingPage();
+      reconcileDynamicGreetingAndQuota();
       if (hostAuthenticated) fillHostConfigInputs();
     };
 
