@@ -289,7 +289,7 @@
               Quiénes Confirmaron
             </h3>
             <p class="text-xs text-tintaSecundaria">
-              Listado de cada invitado o grupo que confirmó asistencia con cantidad, cupo (X / Y pases), acompañantes y mensaje.
+              Listado de cada invitado o grupo que confirmó asistencia con cantidad, cupo (X / Y pases), mesa, acompañantes y mensaje.
             </p>
           </div>
           <button
@@ -314,7 +314,7 @@
               Generar Enlace y Agregar a Pendientes
             </h3>
             <p class="text-xs text-tintaSecundaria mt-0.5">
-              Escribí el invitado y sus pases: se genera y copia el enlace firmado (<code class="text-azulProfundo">?para=...&amp;pases=...&amp;sig=...</code>) y queda anotado automáticamente en <strong>Pendientes</strong>. Al eliminar un invitado, su enlace se invalida hasta que lo vuelvas a generar.
+              Escribí el invitado, sus pases y opcionalmente su mesa: se genera y copia el enlace firmado (<code class="text-azulProfundo">?para=...&amp;pases=...&amp;sig=...</code>) y queda anotado automáticamente en <strong>Pendientes</strong>. Al eliminar un invitado, su enlace se invalida hasta que lo vuelvas a generar.
             </p>
           </div>
           <button
@@ -327,7 +327,7 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-          <div class="sm:col-span-5">
+          <div class="sm:col-span-4">
             <label for="linkGenNameInput" class="block text-xs font-medium text-tintaSecundaria mb-1">
               Nombre del invitado o familia (?para=)
             </label>
@@ -340,9 +340,9 @@
             >
           </div>
 
-          <div class="sm:col-span-3">
+          <div class="sm:col-span-2">
             <label for="linkGenPassesInput" class="block text-xs font-medium text-tintaSecundaria mb-1">
-              Pases asignados (?pases=)
+              Pases (?pases=)
             </label>
             <input
               id="linkGenPassesInput"
@@ -355,13 +355,26 @@
             >
           </div>
 
-          <div class="sm:col-span-4 flex items-end">
+          <div class="sm:col-span-3">
+            <label for="linkGenTableInput" class="block text-xs font-medium text-tintaSecundaria mb-1">
+              Mesa (opcional, ?mesa=)
+            </label>
+            <input
+              id="linkGenTableInput"
+              type="text"
+              placeholder="Ej: Mesa 4"
+              oninput="updateGeneratedInvitePreview()"
+              class="w-full rounded-xl border border-azulOscuro/25 bg-superficie px-3.5 py-2.5 text-sm text-tinta focus:outline-none focus:border-azulOscuro"
+            >
+          </div>
+
+          <div class="sm:col-span-3 flex items-end">
             <button
               type="button"
               onclick="generateLinkAndAddPending()"
               class="w-full py-2.5 px-4 rounded-xl bg-azulOscuro hover:bg-azulProfundo text-white text-xs font-semibold transition-colors cursor-pointer shadow-2xs"
             >
-              Generar enlace y agregar a Pendientes
+              Generar y agregar
             </button>
           </div>
         </div>
@@ -421,7 +434,7 @@
             <input
               id="guestSearchInput"
               type="search"
-              placeholder="Buscar invitado..."
+              placeholder="Buscar invitado o mesa..."
               oninput="renderGuestTable()"
               class="w-full sm:w-64 rounded-full border border-azulOscuro/25 bg-superficie px-3.5 py-1.5 text-xs text-tinta focus:outline-none focus:border-azulOscuro"
             >
@@ -433,6 +446,7 @@
                 <tr class="bg-papel/70 text-tintaSecundaria uppercase tracking-wider text-[10px] border-b border-azulOscuro/15">
                   <th class="py-3 px-4 font-semibold">Invitado</th>
                   <th class="py-3 px-3 font-semibold">Estado</th>
+                  <th class="py-3 px-3 font-semibold">Mesa</th>
                   <th class="py-3 px-3 font-semibold text-center">Cupo (X / Y pases)</th>
                   <th class="py-3 px-3 font-semibold">Acompañantes</th>
                   <th class="py-3 px-3 font-semibold">Mensaje</th>
@@ -650,9 +664,14 @@
           <input id="editModalGuestAttendees" type="number" min="0" max="20" class="w-full rounded-xl border border-azulOscuro/25 bg-papel px-3 py-2 text-sm text-tinta">
         </div>
         <div>
-          <label for="editModalGuestCompanions" class="block text-xs font-medium text-tintaSecundaria mb-1">Acompañantes</label>
-          <input id="editModalGuestCompanions" type="text" class="w-full rounded-xl border border-azulOscuro/25 bg-papel px-3.5 py-2 text-sm text-tinta">
+          <label for="editModalGuestTable" class="block text-xs font-medium text-tintaSecundaria mb-1">Mesa asignada</label>
+          <input id="editModalGuestTable" type="text" placeholder="Ej: Mesa 4" class="w-full rounded-xl border border-azulOscuro/25 bg-papel px-3.5 py-2 text-sm text-tinta">
         </div>
+      </div>
+
+      <div>
+        <label for="editModalGuestCompanions" class="block text-xs font-medium text-tintaSecundaria mb-1">Acompañantes</label>
+        <input id="editModalGuestCompanions" type="text" class="w-full rounded-xl border border-azulOscuro/25 bg-papel px-3.5 py-2 text-sm text-tinta">
       </div>
 
       <div>
@@ -728,7 +747,7 @@
         ¡Nos Casamos!
       </p>
 
-      <!-- Saludo dinámico por URL (?para=, ?pases=, ?sig=) o lista registrada -->
+      <!-- Saludo dinámico por URL (?para=, ?pases=, ?mesa=, ?sig=) o lista registrada -->
       <div class="mb-6">
         <div class="inline-block bg-superficie/95 border border-azulOscuro/20 rounded-3xl px-6 sm:px-10 py-4 shadow-2xs max-w-xl mx-auto">
           <span class="block text-[11px] uppercase tracking-[0.22em] text-azulOscuro font-medium">
@@ -738,6 +757,7 @@
             ¡Hola, Queridos Invitados!
           </h1>
           <p id="heroPassQuotaBanner" class="mt-1.5 text-xs text-azulProfundo font-semibold"></p>
+          <p id="heroTableBanner" class="hidden mt-1.5 text-xs text-azulProfundo font-semibold"></p>
         </div>
       </div>
 
@@ -1412,7 +1432,7 @@
     const FB_STORAGE_KEY = 'boda_miri_gaby_2027_firebase_cfg_v1';
     const FB_OPTED_OUT_KEY = 'boda_miri_gaby_2027_firebase_opt_out_v1';
     const DEFAULT_PASS_QUOTA = 2;
-    const SAMPLE_TEST_GUEST = { name: 'Familia Pérez', passes: 2 };
+    const SAMPLE_TEST_GUEST = { name: 'Familia Pérez', passes: 2, table: 'Mesa 1' };
     const INVITE_SIGNING_SECRET = 'miri_gaby_2027_1303_bernal_gmt3_sig_v1';
 
     const MIRI_Y_GABY_FIREBASE_CONFIG = {
@@ -1452,13 +1472,16 @@
     let lastRsvpSummaryText = '';
     let urlGuestName = '';
     let urlAssignedPasses = null;
+    let urlAssignedTable = '';
     let urlSignature = '';
     let hostPreviewGuestName = '';
     let hostPreviewPasses = null;
+    let hostPreviewTable = '';
     let inviteValidationState = {
       mode: 'missing',
       validName: '',
       validPasses: DEFAULT_PASS_QUOTA,
+      validTable: '',
       reason: ''
     };
     let musicUnlockListenersAttached = false;
@@ -1503,6 +1526,10 @@
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
         .replace(/\s+/g, ' ');
+    }
+
+    function normalizeTableName(name) {
+      return String(name || '').trim().replace(/\s+/g, ' ');
     }
 
     function computeInviteSignature(guestName, passesCount) {
@@ -1651,7 +1678,10 @@
         if (rawGuests) {
           const parsedGuests = JSON.parse(rawGuests);
           if (Array.isArray(parsedGuests)) {
-            guests = parsedGuests;
+            guests = parsedGuests.map((g) => ({
+              ...g,
+              table: normalizeTableName(g.table || '')
+            }));
           }
         }
       } catch (_) {}
@@ -1842,6 +1872,7 @@
       hostAuthenticated = false;
       hostPreviewGuestName = '';
       hostPreviewPasses = null;
+      hostPreviewTable = '';
       closeDeleteGuestModal();
       closeEditGuestModal();
       document.getElementById('hostPanel')?.classList.add('hidden');
@@ -1901,6 +1932,7 @@
       try {
         const params = new URLSearchParams(window.location.search || '');
         urlGuestName = (params.get('para') || '').trim();
+        urlAssignedTable = normalizeTableName(params.get('mesa') || '');
         const rawPasses = params.get('pases');
         if (rawPasses !== null && rawPasses.trim() !== '') {
           const parsed = parseInt(rawPasses, 10);
@@ -1912,6 +1944,7 @@
       } catch (_) {
         urlGuestName = '';
         urlAssignedPasses = null;
+        urlAssignedTable = '';
         urlSignature = '';
       }
     }
@@ -1919,6 +1952,7 @@
     function initializeLinkGeneratorDefaults() {
       const linkNameInput = document.getElementById('linkGenNameInput');
       const linkPassesInput = document.getElementById('linkGenPassesInput');
+      const linkTableInput = document.getElementById('linkGenTableInput');
       if (linkNameInput) {
         linkNameInput.value = urlGuestName || '';
       }
@@ -1928,12 +1962,15 @@
           : SAMPLE_TEST_GUEST.passes;
         linkPassesInput.value = String(validPreviewPasses);
       }
+      if (linkTableInput) {
+        linkTableInput.value = urlAssignedTable || '';
+      }
 
       updateGeneratedInvitePreview();
     }
 
-    function resolveFullInviteUrl(guestName, passesCount) {
-      const relUrl = buildInviteUrlString(guestName, passesCount);
+    function resolveFullInviteUrl(guestName, passesCount, tableName = '') {
+      const relUrl = buildInviteUrlString(guestName, passesCount, tableName);
       try {
         if (window.location.href && window.location.href.startsWith('http')) {
           return new URL(relUrl, window.location.href).href;
@@ -1946,6 +1983,7 @@
       if (!hostAuthenticated) return;
       const nameInput = document.getElementById('linkGenNameInput');
       const passesInput = document.getElementById('linkGenPassesInput');
+      const tableInput = document.getElementById('linkGenTableInput');
       const feedbackEl = document.getElementById('generatedLinkFeedback');
 
       const nameVal = (nameInput?.value || '').trim();
@@ -1958,6 +1996,7 @@
       const parsedPasses = parseInt(passesInput?.value || String(DEFAULT_PASS_QUOTA), 10);
       const passesVal = (!isNaN(parsedPasses) && parsedPasses >= 1) ? Math.min(20, parsedPasses) : DEFAULT_PASS_QUOTA;
       if (passesInput) passesInput.value = String(passesVal);
+      const tableVal = normalizeTableName(tableInput?.value || '');
 
       const key = normalizeGuestKey(nameVal);
       unrevokeGuestName(nameVal);
@@ -1971,6 +2010,7 @@
         targetRecord = {
           ...prev,
           name: nameVal,
+          table: tableVal,
           status: keepsExistingStatus ? prev.status : 'pending',
           assignedPasses: passesVal,
           attendees: prev.status === 'confirmed'
@@ -1986,6 +2026,7 @@
         targetRecord = {
           id: `guest_${key.replace(/[^a-z0-9]/g, '_') || Date.now()}`,
           name: nameVal,
+          table: tableVal,
           status: 'pending',
           assignedPasses: passesVal,
           attendees: 0,
@@ -2002,11 +2043,12 @@
       renderGuestTable();
       reconcileDynamicGreetingAndQuota();
 
-      const fullUrl = resolveFullInviteUrl(nameVal, passesVal);
+      const fullUrl = resolveFullInviteUrl(nameVal, passesVal, tableVal);
+      const tableNote = tableVal ? ` · ${tableVal}` : '';
       copyTextFallback(
         fullUrl,
         'generatedLinkFeedback',
-        `Enlace copiado y ${nameVal} (${passesVal} ${passesVal === 1 ? 'pase' : 'pases'}) ${statusNote}: ${fullUrl}`
+        `Enlace copiado y ${nameVal} (${passesVal} ${passesVal === 1 ? 'pase' : 'pases'}${tableNote}) ${statusNote}: ${fullUrl}`
       );
     }
 
@@ -2015,11 +2057,13 @@
       const target = guests.find((g) => g.id === guestId);
       if (!target) return;
       const passes = Math.max(1, Math.min(20, Number(target.assignedPasses) || DEFAULT_PASS_QUOTA));
-      const fullUrl = resolveFullInviteUrl(target.name, passes);
+      const tableVal = normalizeTableName(target.table || '');
+      const fullUrl = resolveFullInviteUrl(target.name, passes, tableVal);
+      const tableNote = tableVal ? ` · ${tableVal}` : '';
       copyTextFallback(
         fullUrl,
         'generatedLinkFeedback',
-        `Enlace de ${target.name} (${passes} ${passes === 1 ? 'pase' : 'pases'}) copiado: ${fullUrl}`
+        `Enlace de ${target.name} (${passes} ${passes === 1 ? 'pase' : 'pases'}${tableNote}) copiado: ${fullUrl}`
       );
     }
 
@@ -2027,12 +2071,14 @@
       if (!hostAuthenticated) return;
       const nameInput = document.getElementById('linkGenNameInput');
       const passesInput = document.getElementById('linkGenPassesInput');
+      const tableInput = document.getElementById('linkGenTableInput');
       if (nameInput) nameInput.value = SAMPLE_TEST_GUEST.name;
       if (passesInput) passesInput.value = String(SAMPLE_TEST_GUEST.passes);
+      if (tableInput) tableInput.value = SAMPLE_TEST_GUEST.table;
       updateGeneratedInvitePreview();
       const fb = document.getElementById('generatedLinkFeedback');
       if (fb) {
-        fb.textContent = `Enlace firmado de prueba generado: ${SAMPLE_TEST_GUEST.name} con ${SAMPLE_TEST_GUEST.passes} pases.`;
+        fb.textContent = `Enlace firmado de prueba generado: ${SAMPLE_TEST_GUEST.name} con ${SAMPLE_TEST_GUEST.passes} pases (${SAMPLE_TEST_GUEST.table}).`;
       }
     }
 
@@ -2045,6 +2091,7 @@
           mode: 'valid_host_preview',
           validName: hostPreviewGuestName.trim(),
           validPasses: previewPasses,
+          validTable: normalizeTableName(hostPreviewTable || ''),
           reason: ''
         };
       }
@@ -2054,6 +2101,7 @@
           mode: 'missing',
           validName: '',
           validPasses: DEFAULT_PASS_QUOTA,
+          validTable: '',
           reason: 'Estás viendo la invitación genérica. Para confirmar tu asistencia necesitás abrir tu enlace personalizado (?para=...&pases=...&sig=...) o figurar en la lista de invitados.'
         };
       }
@@ -2063,6 +2111,7 @@
           mode: 'revoked',
           validName: '',
           validPasses: DEFAULT_PASS_QUOTA,
+          validTable: '',
           reason: 'Este enlace de invitación fue dado de baja o invalidado por los anfitriones.'
         };
       }
@@ -2076,6 +2125,7 @@
           mode: 'tampered',
           validName: '',
           validPasses: DEFAULT_PASS_QUOTA,
+          validTable: '',
           reason: 'El parámetro de pases del enlace no es válido o fue alterado. Solicitá tu enlace original a Miri & Gaby.'
         };
       }
@@ -2083,6 +2133,7 @@
       const effectivePasses = validExplicitPasses
         ? urlAssignedPasses
         : (matchedRoster ? Math.max(1, Math.min(20, Number(matchedRoster.assignedPasses) || DEFAULT_PASS_QUOTA)) : DEFAULT_PASS_QUOTA);
+      const effectiveTable = normalizeTableName(urlAssignedTable || (matchedRoster ? matchedRoster.table : '') || '');
 
       const expectedSig = computeInviteSignature(urlGuestName, effectivePasses);
       const sigValid = Boolean(urlSignature) && urlSignature === expectedSig;
@@ -2094,6 +2145,7 @@
             mode: 'tampered',
             validName: '',
             validPasses: DEFAULT_PASS_QUOTA,
+            validTable: '',
             reason: 'El cupo indicado en el enlace no coincide con el registro de invitados. La confirmación está bloqueada.'
           };
         }
@@ -2101,6 +2153,7 @@
           mode: 'valid_url',
           validName: matchedRoster.name || urlGuestName,
           validPasses: effectivePasses,
+          validTable: effectiveTable,
           reason: ''
         };
       }
@@ -2112,6 +2165,7 @@
             mode: 'tampered',
             validName: '',
             validPasses: DEFAULT_PASS_QUOTA,
+            validTable: '',
             reason: 'El cupo en la URL fue alterado respecto al cupo asignado en la lista de invitados.'
           };
         }
@@ -2119,6 +2173,7 @@
           mode: 'valid_roster',
           validName: matchedRoster.name || urlGuestName,
           validPasses: rosterPasses,
+          validTable: effectiveTable,
           reason: ''
         };
       }
@@ -2127,12 +2182,27 @@
         mode: 'tampered',
         validName: '',
         validPasses: DEFAULT_PASS_QUOTA,
+        validTable: '',
         reason: 'El enlace de invitación no corresponde a un invitado activo en la lista. La confirmación está bloqueada.'
       };
     }
 
     function getActiveGuestName() {
       return inviteValidationState.validName || '';
+    }
+
+    function renderGuestTableCard(state, isAllowed) {
+      const heroBannerEl = document.getElementById('heroTableBanner');
+      if (!heroBannerEl) return;
+
+      const assignedTable = isAllowed ? normalizeTableName(state.validTable || '') : '';
+      if (assignedTable) {
+        heroBannerEl.textContent = `Mesa asignada: ${assignedTable}`;
+        heroBannerEl.classList.remove('hidden');
+      } else {
+        heroBannerEl.textContent = '';
+        heroBannerEl.classList.add('hidden');
+      }
     }
 
     function applyGreetingAndQuotaUI(state) {
@@ -2160,7 +2230,8 @@
         }
 
         if (rsvpQuotaNotice) {
-          rsvpQuotaNotice.textContent = `Invitación verificada para ${state.validName} · Cupo máximo: ${passLabel}.`;
+          const tableSuffix = state.validTable ? ` · Mesa: ${state.validTable}` : '';
+          rsvpQuotaNotice.textContent = `Invitación verificada para ${state.validName} · Cupo máximo: ${passLabel}${tableSuffix}.`;
           rsvpQuotaNotice.classList.remove('hidden');
         }
         if (rsvpGateNotice) {
@@ -2196,6 +2267,8 @@
         }
       }
 
+      renderGuestTableCard(state, isAllowed);
+
       const maxAllowed = Math.max(1, Math.min(20, Number(state.validPasses) || DEFAULT_PASS_QUOTA));
       if (countSelect) {
         const prevSelected = parseInt(countSelect.value, 10) || 1;
@@ -2228,16 +2301,20 @@
       reconcileDynamicGreetingAndQuota();
     }
 
-    function buildInviteUrlString(guestName, passesCount) {
+    function buildInviteUrlString(guestName, passesCount, tableName = '') {
       const pathname = window.location.pathname || '';
       const basePath = pathname.endsWith('.html') ? pathname : (pathname || 'index.html');
       const cleanName = (guestName && guestName.trim()) ? guestName.trim() : SAMPLE_TEST_GUEST.name;
       const p = parseInt(passesCount, 10);
       const safePasses = (!isNaN(p) && p >= 1) ? Math.min(20, p) : DEFAULT_PASS_QUOTA;
+      const cleanTable = normalizeTableName(tableName);
       const sig = computeInviteSignature(cleanName, safePasses);
       const params = new URLSearchParams();
       params.set('para', cleanName);
       params.set('pases', String(safePasses));
+      if (cleanTable) {
+        params.set('mesa', cleanTable);
+      }
       params.set('sig', sig);
       return `${basePath}?${params.toString()}`;
     }
@@ -2245,11 +2322,13 @@
     function updateGeneratedInvitePreview() {
       const nameVal = (document.getElementById('linkGenNameInput')?.value || '').trim();
       const passesVal = parseInt(document.getElementById('linkGenPassesInput')?.value, 10);
+      const tableVal = normalizeTableName(document.getElementById('linkGenTableInput')?.value || '');
       const codeEl = document.getElementById('generatedLinkOutput');
       if (codeEl) {
         codeEl.textContent = buildInviteUrlString(
           nameVal || SAMPLE_TEST_GUEST.name,
-          isNaN(passesVal) ? SAMPLE_TEST_GUEST.passes : passesVal
+          isNaN(passesVal) ? SAMPLE_TEST_GUEST.passes : passesVal,
+          tableVal
         );
       }
     }
@@ -2258,9 +2337,11 @@
       if (!hostAuthenticated) return;
       const nameVal = (document.getElementById('linkGenNameInput')?.value || '').trim();
       const passesVal = parseInt(document.getElementById('linkGenPassesInput')?.value, 10);
+      const tableVal = normalizeTableName(document.getElementById('linkGenTableInput')?.value || '');
       const finalUrl = resolveFullInviteUrl(
         nameVal || SAMPLE_TEST_GUEST.name,
-        isNaN(passesVal) ? SAMPLE_TEST_GUEST.passes : passesVal
+        isNaN(passesVal) ? SAMPLE_TEST_GUEST.passes : passesVal,
+        tableVal
       );
       copyTextFallback(finalUrl, 'generatedLinkFeedback', `Enlace copiado: ${finalUrl}`);
     }
@@ -2269,8 +2350,10 @@
       if (!hostAuthenticated) return;
       const nameVal = (document.getElementById('linkGenNameInput')?.value || '').trim();
       const passesVal = parseInt(document.getElementById('linkGenPassesInput')?.value, 10);
+      const tableVal = normalizeTableName(document.getElementById('linkGenTableInput')?.value || '');
       hostPreviewGuestName = nameVal;
       hostPreviewPasses = (!isNaN(passesVal) && passesVal >= 1) ? Math.min(20, passesVal) : null;
+      hostPreviewTable = tableVal;
       reconcileDynamicGreetingAndQuota();
       const fb = document.getElementById('generatedLinkFeedback');
       if (fb) fb.textContent = 'Vista previa aplicada en la invitación.';
@@ -2530,6 +2613,7 @@
       const choice = document.querySelector('input[name="rsvpAttendance"]:checked')?.value || 'yes';
       const matchedRoster = guests.find((g) => normalizeGuestKey(g.name) === normalizeGuestKey(nameVal));
       const effectiveQuota = Math.max(1, Math.min(20, Number(inviteValidationState.validPasses) || DEFAULT_PASS_QUOTA));
+      const effectiveTable = normalizeTableName(inviteValidationState.validTable || (matchedRoster ? matchedRoster.table : '') || '');
 
       let attendeesCount = 0;
       let normalizedStatus = 'pending';
@@ -2559,6 +2643,9 @@
         `Asistencia: ${statusLabel}`,
         `Cupo asignado: ${effectiveQuota} ${effectiveQuota === 1 ? 'pase' : 'pases'}`
       ];
+      if (effectiveTable) {
+        lines.push(`Mesa: ${effectiveTable}`);
+      }
       if (choice === 'yes') {
         lines.push(`Cantidad de personas: ${attendeesCount}`);
         if (companionsVal) lines.push(`Acompañantes: ${companionsVal}`);
@@ -2571,6 +2658,7 @@
         record: {
           id: matchedRoster ? matchedRoster.id : `guest_${normalizeGuestKey(nameVal).replace(/[^a-z0-9]/g, '_') || Date.now()}`,
           name: nameVal,
+          table: effectiveTable,
           status: normalizedStatus,
           assignedPasses: effectiveQuota,
           attendees: attendeesCount,
@@ -2590,9 +2678,11 @@
       if (existingIndex >= 0) {
         const prev = guests[existingIndex];
         const quotaLimit = Number(newRecord.assignedPasses) || Number(prev.assignedPasses) || DEFAULT_PASS_QUOTA;
+        const tableVal = normalizeTableName(newRecord.table || prev.table || '');
         finalRecord = {
           ...prev,
           name: newRecord.name,
+          table: tableVal,
           status: newRecord.status,
           assignedPasses: quotaLimit,
           attendees: newRecord.status === 'confirmed' ? Math.min(Math.max(1, Number(newRecord.attendees) || 1), quotaLimit) : 0,
@@ -2602,7 +2692,7 @@
         };
         guests[existingIndex] = finalRecord;
       } else {
-        finalRecord = { ...newRecord };
+        finalRecord = { ...newRecord, table: normalizeTableName(newRecord.table || '') };
         guests.unshift(finalRecord);
       }
 
@@ -2722,7 +2812,11 @@
       confirmedList.forEach((g, idx) => {
         const count = Math.max(1, Number(g.attendees) || 1);
         const passes = Math.max(count, Number(g.assignedPasses) || count);
+        const tableLabel = normalizeTableName(g.table || '');
         let row = `${idx + 1}. ${g.name} — ${count} ${count === 1 ? 'persona' : 'personas'} (${count} / ${passes} pases)`;
+        if (tableLabel) {
+          row += ` · ${tableLabel}`;
+        }
         if (g.companions && g.companions.trim()) {
           row += ` · Acompañantes: ${g.companions.trim()}`;
         }
@@ -2763,6 +2857,7 @@
         const passes = Math.max(count, Number(g.assignedPasses) || count);
         const peopleText = `${count} ${count === 1 ? 'persona' : 'personas'}`;
         const quotaText = `${count} / ${passes} pases`;
+        const tableLabel = normalizeTableName(g.table || '');
 
         return `
           <article class="rounded-2xl bg-superficie border border-azulOscuro/20 p-4 shadow-2xs flex flex-col justify-between gap-2.5">
@@ -2771,9 +2866,14 @@
                 <h4 class="font-editorial text-xl font-semibold text-tinta leading-snug">
                   ${escapeHtml(g.name)}
                 </h4>
-                <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-azulSuave text-azulProfundo text-[11px] font-semibold">
-                  Confirmado · ${escapeHtml(peopleText)}
-                </span>
+                <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                  <span class="inline-block px-2.5 py-0.5 rounded-full bg-azulSuave text-azulProfundo text-[11px] font-semibold">
+                    Confirmado · ${escapeHtml(peopleText)}
+                  </span>
+                  ${tableLabel
+                    ? `<span class="inline-block px-2.5 py-0.5 rounded-full bg-papel border border-azulOscuro/20 text-azulProfundo text-[11px] font-semibold">${escapeHtml(tableLabel)}</span>`
+                    : ''}
+                </div>
               </div>
               <span class="px-2.5 py-1 rounded-xl bg-papel border border-azulOscuro/15 text-[11px] font-semibold text-azulProfundo shrink-0">
                 ${escapeHtml(quotaText)}
@@ -2838,6 +2938,7 @@
       const headers = [
         'Invitado',
         'Estado',
+        'Mesa',
         'Personas Confirmadas',
         'Cupo Asignado',
         'Acompanantes',
@@ -2853,6 +2954,7 @@
       const rows = guests.map((g) => [
         csvEscape(g.name),
         csvEscape(statusLabels[g.status] || 'Pendiente'),
+        csvEscape(normalizeTableName(g.table || '')),
         csvEscape(g.status === 'confirmed' ? (Number(g.attendees) || 1) : 0),
         csvEscape(Number(g.assignedPasses) || DEFAULT_PASS_QUOTA),
         csvEscape(g.companions || ''),
@@ -2872,55 +2974,6 @@
 
       const statusEl = document.getElementById('hostSummaryCopyStatus');
       if (statusEl) statusEl.textContent = 'Exportado invitados-boda-miri-y-gaby.csv.';
-    }
-
-    function addOrUpdateRosterGuest() {
-      if (!hostAuthenticated) return;
-      const nameInput = document.getElementById('rosterAddNameInput');
-      const passesInput = document.getElementById('rosterAddPassesInput');
-      const nameVal = nameInput ? nameInput.value.trim() : '';
-      const passesVal = Math.max(1, Math.min(20, parseInt(passesInput?.value || String(DEFAULT_PASS_QUOTA), 10) || DEFAULT_PASS_QUOTA));
-
-      if (!nameVal) {
-        nameInput?.focus();
-        return;
-      }
-
-      const key = normalizeGuestKey(nameVal);
-      unrevokeGuestName(nameVal);
-      const existingIdx = guests.findIndex((g) => normalizeGuestKey(g.name) === key);
-
-      let targetRecord;
-      if (existingIdx >= 0) {
-        const prev = guests[existingIdx];
-        targetRecord = {
-          ...prev,
-          name: nameVal,
-          assignedPasses: passesVal,
-          attendees: prev.status === 'confirmed' ? Math.min(Math.max(1, prev.attendees || 1), passesVal) : prev.attendees,
-          updatedAt: Date.now()
-        };
-        guests[existingIdx] = targetRecord;
-      } else {
-        targetRecord = {
-          id: `guest_${key.replace(/[^a-z0-9]/g, '_') || Date.now()}`,
-          name: nameVal,
-          status: 'pending',
-          assignedPasses: passesVal,
-          attendees: 0,
-          companions: '',
-          message: '',
-          updatedAt: Date.now()
-        };
-        guests.unshift(targetRecord);
-      }
-
-      persistSingleGuest(targetRecord);
-      if (nameInput) nameInput.value = '';
-      if (passesInput) passesInput.value = String(DEFAULT_PASS_QUOTA);
-      refreshHostCounters();
-      renderGuestTable();
-      reconcileDynamicGreetingAndQuota();
     }
 
     function setGuestFilter(filterKey) {
@@ -2945,15 +2998,16 @@
       const searchTerm = normalizeGuestKey(document.getElementById('guestSearchInput')?.value || '');
       const filtered = guests.filter((g) => {
         if (currentGuestFilter !== 'all' && g.status !== currentGuestFilter) return false;
+        const gTable = normalizeTableName(g.table || '');
         if (!searchTerm) return true;
-        const haystack = normalizeGuestKey(`${g.name} ${g.companions || ''} ${g.message || ''}`);
+        const haystack = normalizeGuestKey(`${g.name} ${gTable} ${g.companions || ''} ${g.message || ''}`);
         return haystack.includes(searchTerm);
       });
 
       if (filtered.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="6" class="py-8 px-4 text-center text-xs text-tintaSecundaria">
+            <td colspan="7" class="py-8 px-4 text-center text-xs text-tintaSecundaria">
               No hay invitados que coincidan con el filtro actual.
             </td>
           </tr>
@@ -2971,14 +3025,19 @@
         const assigned = Math.max(1, Number(g.assignedPasses) || DEFAULT_PASS_QUOTA);
         const confirmedCount = g.status === 'confirmed' ? Math.max(1, Number(g.attendees) || 1) : 0;
         const quotaDisplay = `<strong>${confirmedCount}</strong> / ${assigned} pases`;
+        const tableLabel = normalizeTableName(g.table);
+        const tableCell = tableLabel
+          ? `<span class="px-2.5 py-0.5 rounded-full bg-azulSuave/80 text-azulProfundo font-semibold text-[11px]">${escapeHtml(tableLabel)}</span>`
+          : `<span class="text-tintaSecundaria">—</span>`;
 
         return `
           <tr class="hover:bg-papel/40 transition-colors">
             <td class="py-3 px-4 font-medium text-tinta">${escapeHtml(g.name)}</td>
             <td class="py-3 px-3 whitespace-nowrap">${statusBadges[g.status] || statusBadges.pending}</td>
+            <td class="py-3 px-3 whitespace-nowrap">${tableCell}</td>
             <td class="py-3 px-3 text-center whitespace-nowrap text-tinta">${quotaDisplay}</td>
-            <td class="py-3 px-3 text-tintaSecundaria max-w-[160px] truncate" title="${escapeHtml(g.companions || '')}">${escapeHtml(g.companions || '—')}</td>
-            <td class="py-3 px-3 text-tintaSecundaria max-w-[180px] truncate" title="${escapeHtml(g.message || '')}">${escapeHtml(g.message || '—')}</td>
+            <td class="py-3 px-3 text-tintaSecundaria max-w-[150px] truncate" title="${escapeHtml(g.companions || '')}">${escapeHtml(g.companions || '—')}</td>
+            <td class="py-3 px-3 text-tintaSecundaria max-w-[160px] truncate" title="${escapeHtml(g.message || '')}">${escapeHtml(g.message || '—')}</td>
             <td class="py-3 px-4 text-right whitespace-nowrap">
               <button
                 type="button"
@@ -3017,6 +3076,7 @@
       document.getElementById('editModalGuestStatus').value = target.status || 'pending';
       document.getElementById('editModalGuestPasses').value = String(Math.max(1, Number(target.assignedPasses) || DEFAULT_PASS_QUOTA));
       document.getElementById('editModalGuestAttendees').value = String(Math.max(0, Number(target.attendees) || 0));
+      document.getElementById('editModalGuestTable').value = normalizeTableName(target.table || '');
       document.getElementById('editModalGuestCompanions').value = target.companions || '';
       document.getElementById('editModalGuestMessage').value = target.message || '';
 
@@ -3033,9 +3093,13 @@
       const nameVal = (document.getElementById('editModalGuestName')?.value || '').trim();
       if (!idVal || !nameVal) return;
 
+      const idx = guests.findIndex((g) => g.id === idVal);
+      if (idx < 0) return;
+
       const statusVal = document.getElementById('editModalGuestStatus')?.value || 'pending';
       const passesVal = Math.max(1, Math.min(20, parseInt(document.getElementById('editModalGuestPasses')?.value || String(DEFAULT_PASS_QUOTA), 10) || DEFAULT_PASS_QUOTA));
       let attendeesVal = Math.max(0, Math.min(20, parseInt(document.getElementById('editModalGuestAttendees')?.value || '0', 10) || 0));
+      const tableVal = normalizeTableName(document.getElementById('editModalGuestTable')?.value || '');
       const companionsVal = (document.getElementById('editModalGuestCompanions')?.value || '').trim();
       const messageVal = (document.getElementById('editModalGuestMessage')?.value || '').trim();
 
@@ -3045,13 +3109,11 @@
         attendeesVal = 0;
       }
 
-      const idx = guests.findIndex((g) => g.id === idVal);
-      if (idx < 0) return;
-
       unrevokeGuestName(nameVal);
       const updated = {
         ...guests[idx],
         name: nameVal,
+        table: tableVal,
         status: statusVal,
         assignedPasses: Math.max(passesVal, attendeesVal),
         attendees: attendeesVal,
@@ -3176,7 +3238,6 @@
       copyConfirmedRosterList,
       copyNumericSummary,
       exportGuestsCsvFile,
-      addOrUpdateRosterGuest,
       setGuestFilter,
       openEditGuestModal,
       closeEditGuestModal,
@@ -3214,7 +3275,10 @@
 
     window.__onCloudGuestsUpdate = (cloudGuests) => {
       if (!Array.isArray(cloudGuests)) return;
-      guests = cloudGuests;
+      guests = cloudGuests.map((g) => ({
+        ...g,
+        table: normalizeTableName(g.table || '')
+      }));
       saveGuestsLocal();
       refreshHostCounters();
       renderGuestTable();
